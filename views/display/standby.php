@@ -20,8 +20,8 @@ $msg = $standbyMsg ?? 'AMBIENT DISPLAY NODE · STANDBY';
   <style>
     .standby-wrap {
       position: relative;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       display: grid;
       place-items: center;
       background: linear-gradient(150deg, #2D3F4D 0%, #1A2D3B 46%, #0F1F2B 100%);

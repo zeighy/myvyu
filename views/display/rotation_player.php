@@ -38,8 +38,8 @@ $rotJson = Helpers::jsonForHtml([
   <style id="myvyu-appearance-vars"><?= AppearanceRegistry::cssVariablesBlock($appearance) ?></style>
   <style>
     html, body {
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       margin: 0;
       padding: 0;
       overflow: hidden;
@@ -49,8 +49,8 @@ $rotJson = Helpers::jsonForHtml([
 
     .rot-stage {
       position: relative;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       background: var(--aw-slate-deep, #0F1F2B);
     }

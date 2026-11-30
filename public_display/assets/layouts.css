@@ -5,8 +5,8 @@
 
 .layout-root {
   position: relative;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background: linear-gradient(150deg, var(--aw-slate-lit, #2D3F4D) 0%, var(--aw-slate-mid, #1A2D3B) 46%, var(--aw-slate-deep, #0F1F2B) 100%);
   display: grid;
@@ -102,7 +102,7 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
    LAYOUT 1: fusion_briefing (64/36, Full-Height Editorial Right)
    ========================================================================== */
 .layout-fusion_briefing {
-  grid-template-columns: minmax(0, 1.82fr) minmax(350px, 1fr);
+  grid-template-columns: minmax(0, 1.82fr) minmax(280px, 1fr);
 }
 
 .layout-fusion_briefing .zone-left {
@@ -123,7 +123,7 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
 }
 
 .layout-fusion_briefing .zone-right {
-  height: 100vh;
+  height: 100%;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   box-shadow: -18px 0 42px rgba(4, 10, 15, 0.34);
@@ -137,11 +137,11 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
    LAYOUT 1L: fusion_briefing_left (36/64 Mirrored, Editorial Left)
    ========================================================================== */
 .layout-fusion_briefing_left {
-  grid-template-columns: minmax(350px, 1fr) minmax(0, 1.82fr);
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 1.82fr);
 }
 
 .layout-fusion_briefing_left .zone-side-left {
-  height: 100vh;
+  height: 100%;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   box-shadow: 18px 0 42px rgba(4, 10, 15, 0.34);
@@ -173,7 +173,7 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
    LAYOUT 2: fusion_split (62/38, Stacked Right Panels)
    ========================================================================== */
 .layout-fusion_split {
-  grid-template-columns: minmax(0, 1.66fr) minmax(360px, 1fr);
+  grid-template-columns: minmax(0, 1.66fr) minmax(280px, 1fr);
 }
 
 .layout-fusion_split .zone-left {
@@ -194,7 +194,7 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
 }
 
 .layout-fusion_split .zone-right {
-  height: 100vh;
+  height: 100%;
   display: grid;
   grid-template-rows: minmax(0, 1.18fr) minmax(0, 1fr);
   box-shadow: -18px 0 42px rgba(4, 10, 15, 0.34);
@@ -208,11 +208,11 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
    LAYOUT 2L: fusion_split_left (38/62 Mirrored, Stacked Left Panels)
    ========================================================================== */
 .layout-fusion_split_left {
-  grid-template-columns: minmax(360px, 1fr) minmax(0, 1.66fr);
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 1.66fr);
 }
 
 .layout-fusion_split_left .zone-side-left {
-  height: 100vh;
+  height: 100%;
   display: grid;
   grid-template-rows: minmax(0, 1.18fr) minmax(0, 1fr);
   box-shadow: 18px 0 42px rgba(4, 10, 15, 0.34);
@@ -244,7 +244,7 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
    LAYOUT 3: hud_showcase (65/35 Full-Stage Left + Split Right)
    ========================================================================== */
 .layout-hud_showcase {
-  grid-template-columns: minmax(0, 1.86fr) minmax(350px, 1fr);
+  grid-template-columns: minmax(0, 1.86fr) minmax(280px, 1fr);
 }
 
 .layout-hud_showcase .zone-stage {
@@ -254,7 +254,7 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
 }
 
 .layout-hud_showcase .zone-right {
-  height: 100vh;
+  height: 100%;
   display: grid;
   grid-template-rows: minmax(0, 0.90fr) minmax(0, 1.38fr);
   box-shadow: -18px 0 42px rgba(4, 10, 15, 0.36);
@@ -268,11 +268,11 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
    LAYOUT 3L: hud_showcase_left (35/65 Mirrored, Split Left + Full-Stage Right)
    ========================================================================== */
 .layout-hud_showcase_left {
-  grid-template-columns: minmax(350px, 1fr) minmax(0, 1.86fr);
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 1.86fr);
 }
 
 .layout-hud_showcase_left .zone-side-left {
-  height: 100vh;
+  height: 100%;
   display: grid;
   grid-template-rows: minmax(0, 0.90fr) minmax(0, 1.38fr);
   box-shadow: 18px 0 42px rgba(4, 10, 15, 0.36);

@@ -14,8 +14,8 @@
 }
 
 html, body {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   font-family: var(--hd-font-editorial);
   color: #eaf4fa;
@@ -26,12 +26,12 @@ html, body {
 /* === Root 16:9 Zero-Scroll Viewport === */
 .wall-viewport {
   position: relative;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background: linear-gradient(150deg, var(--aw-slate-lit) 0%, var(--aw-slate-mid) 46%, var(--aw-slate-deep) 100%);
   display: grid;
-  grid-template-columns: minmax(0, 1.84fr) minmax(350px, 1fr);
+  grid-template-columns: minmax(0, 1.84fr) minmax(280px, 1fr);
 }
 
 /* === Continuous Calm Ambient Light Drift & Diagonal Sheen === */
