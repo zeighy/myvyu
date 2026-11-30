@@ -1,0 +1,148 @@
+/* ==========================================================================
+   Huddashi — Unified Design Tokens & Physical Tactility Overlays
+   Adapted from https://github.com/zeighy/huddashi-design
+   ========================================================================== */
+
+:root {
+  /* === 1. Typography Stacks === */
+  --hd-font-glass: "Segoe UI", "Open Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --hd-font-editorial: "Montserrat", "Gotham", "Avenir Next", "Segoe UI", sans-serif;
+  --hd-font-clinical: "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif;
+  --hd-font-mono: "Consolas", "SFMono-Regular", ui-monospace, monospace;
+
+  --hd-weight-display: 200;
+  --hd-weight-light: 300;
+  --hd-weight-body: 400;
+  --hd-weight-medium: 500;
+  --hd-weight-label: 600;
+  --hd-weight-bold: 700;
+
+  /* === 2. Theme: Daylight Glass === */
+  --hd-glass-base: #B5D5ED;
+  --hd-glass-highlight: #E6FAFC;
+  --hd-glass-lime: #79B146;
+  --hd-glass-moss: #68AA45;
+  --hd-glass-chartreuse: #CAD783;
+  --hd-glass-mint: #C6E0DC;
+  --hd-glass-umber: #4B3D37;
+  --hd-glass-taupe: #50433C;
+  --hd-glass-console: #3A383D;
+
+  /* === 3. Theme: Swiss Editorial & Live Tiles === */
+  --hd-ed-emerald: #34B88D;
+  --hd-ed-signal: #00D689;
+  --hd-ed-highlight: rgba(201, 217, 60, 0.75);
+  --hd-ed-cyan: #2098B7;
+  --hd-ed-deep-teal: #2C5C72;
+  --hd-ed-violet: #6A67A5;
+  --hd-signal-rgb: 0, 214, 137;
+  --hd-cyan-rgb: 32, 152, 183;
+  --hd-violet-rgb: 106, 103, 165;
+  --hd-alert-rgb: 151, 54, 59;
+  --hd-lit-rgb: 45, 63, 77;
+  --hd-mid-rgb: 26, 45, 59;
+  --hd-deep-rgb: 15, 31, 43;
+  --hd-ed-amber-alert: #C7C03F;
+  --hd-ed-ochre: #AD8830;
+  --hd-ed-paper: #F3F4F3;
+  --hd-ed-paper-alt: #F4F5F6;
+
+  /* === 4. Theme: Night Slate & Night Spatial HUD === */
+  --hd-night-lit: #2D3F4D;
+  --hd-night-mid: #1A2D3B;
+  --hd-night-shadow: #10212D;
+  --hd-night-deep: #0F1F2B;
+  --hd-night-wall: linear-gradient(155deg, #2D3F4D 0%, #10212D 100%);
+  --hd-night-card: rgba(60, 80, 94, 0.82);
+  --hd-night-stroke: rgba(255, 255, 255, 0.88);
+  --hd-night-stroke-idle: rgba(255, 255, 255, 0.10);
+  --hd-night-glow: 0 0 12px rgba(181, 213, 237, 0.38);
+
+  /* === 5. Theme: Clinical Aero & 3-State Task Encoding === */
+  --hd-clin-sky: #3393CC;
+  --hd-clin-kiosk: #6D9CCA;
+  --hd-clin-mint: #54A37B;
+  --hd-clin-safe: #33855B;
+  --hd-clin-done: #929CA2;
+  --hd-clin-upcoming: #3A3F41;
+  --hd-clin-alert: #97363B;
+  --hd-clin-graphite: #535353;
+
+  /* === 6. Glass & Hairline Surface Recipes === */
+  --hd-frosted-glass: rgba(181, 213, 237, 0.48);
+  --hd-frosted-paper: rgba(244, 245, 246, 0.78);
+  --hd-ruled-wall: repeating-linear-gradient(180deg, transparent 0 13px, rgba(120, 135, 140, 0.14) 13px 14px);
+  --hd-glass-blur: blur(16px) saturate(135%);
+  --hd-glass-edge: 1px solid rgba(230, 250, 252, 0.58);
+  --hd-hairline-warm: 1px solid rgba(75, 61, 55, 0.24);
+  --hd-hairline-cool: 1px solid rgba(44, 92, 114, 0.22);
+
+  /* === 7. Three-Class Motion Tokens (Zero Overshoot) === */
+  --hd-ease-out: cubic-bezier(0.5, 1, 0.89, 1);
+  --hd-ease-wipe: linear;
+  --hd-dur-pop: 130ms;
+  --hd-dur-reveal: 200ms;
+  --hd-dur-settle: 270ms;
+  --hd-dur-wipe: 470ms;
+  --hd-stagger: 300ms;
+  --hd-swap-out: 125ms;
+  --hd-swap-hold: 80ms;
+  --hd-swap-in: 125ms;
+  --hd-amb-drift: 20s;
+  --hd-amb-sheen: 22s;
+  --hd-amb-pulse: 4.2s;
+  --hd-amb-cycle: 9000ms;
+  --hd-amb-ink-light: rgba(76, 134, 150, 0.44);
+  --hd-amb-ink-dark: rgba(181, 213, 237, 0.34);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle Physical Screen Texture Overlays (Scanlines / Subpixel) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9990;
+  opacity: 0;
+  transition: opacity 220ms var(--hd-ease-out);
+}
+
+body[data-texture="scanlines"]::after {
+  opacity: 1;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.055) 0px,
+    rgba(255, 255, 255, 0.055) 1px,
+    rgba(16, 33, 45, 0.045) 1px,
+    rgba(16, 33, 45, 0.045) 3px
+  );
+}
+
+body[data-texture="subpixel"]::after {
+  opacity: 1;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 40, 40, 0.032) 0px,
+      rgba(40, 255, 90, 0.032) 1px,
+      rgba(40, 120, 255, 0.032) 2px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.04) 0px,
+      transparent 1px,
+      transparent 3px
+    );
+}

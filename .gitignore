@@ -1,0 +1,23 @@
+# Local environment overrides
+.env
+.env.local
+
+# Local SQLite database & runtime data
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+
+# Logs & temp artifacts
+*.log
+*.pid
+*.tmp
+*.bak
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

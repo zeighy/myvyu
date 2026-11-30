@@ -1,0 +1,22 @@
+/* Shared Huddashi tokens for Admin UI */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap');
+
+:root {
+  --hd-font-editorial: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
+  --hd-font-mono: "SFMono-Regular", "Consolas", ui-monospace, monospace;
+  --hd-night-lit: #2D3F4D;
+  --hd-night-deep: #0F1F2B;
+  --hd-ed-paper: #F3F4F3;
+  --hd-ed-emerald: #34B88D;
+  --hd-ed-signal: #00D689;
+  --hd-ed-cyan: #2098B7;
+  --hd-ed-deep-teal: #2C5C72;
+  --hd-ed-violet: #6A67A5;
+  --hd-ed-amber: #C7C03F;
+  --hd-clin-safe: #33855B;
+  --hd-clin-alert: #97363B;
+  --hd-ease-out: cubic-bezier(0.5, 1, 0.89, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }

@@ -1,0 +1,414 @@
+/* ==========================================================================
+   myvyu v2 — Huddashi Architectural Layout Grid System (16:9 Zero-Scroll)
+   5 Preconfigured Layouts with Typed Slots & Surface Materiality
+   ========================================================================== */
+
+.layout-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(150deg, var(--aw-slate-lit, #2D3F4D) 0%, var(--aw-slate-mid, #1A2D3B) 46%, var(--aw-slate-deep, #0F1F2B) 100%);
+  display: grid;
+}
+
+body[data-theme="daylight-glass"] .layout-root {
+  background: linear-gradient(155deg, #d7eef8 0%, #B5D5ED 52%, #cfe8f6 100%);
+}
+
+.ambient-custom-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: transparent;
+  display: none;
+}
+
+.ambient-custom-bg.is-active {
+  display: block;
+}
+
+#ambient-sky-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.82;
+}
+
+#ambient-weather-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.92;
+}
+
+.layout-root > .layout-zone {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Slot Containers with Inline-Axis CSS Container Queries (preserves intrinsic height in auto header/banner rows) */
+.hd-slot {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.hd-slot[data-surface="paper"] {
+  background: var(--aw-paper, #F3F4F3);
+  color: #20272c;
+}
+
+.hd-slot[data-surface="dark-slate"] {
+  background: linear-gradient(165deg, var(--aw-slate-lit, #2D3F4D) 0%, var(--aw-slate-deep, #0F1F2B) 100%);
+  color: #eaf4fa;
+}
+
+body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
+  background: rgba(243, 244, 243, 0.94);
+  border-left: 1px solid rgba(75, 61, 55, 0.20);
+}
+
+.slot-empty-placeholder {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(230, 250, 252, 0.16);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.35;
+}
+
+/* ==========================================================================
+   LAYOUT 1: fusion_briefing (64/36, Full-Height Editorial Right)
+   ========================================================================== */
+.layout-fusion_briefing {
+  grid-template-columns: minmax(0, 1.82fr) minmax(350px, 1fr);
+}
+
+.layout-fusion_briefing .zone-left {
+  padding: clamp(16px, 2.2vh, 28px) clamp(22px, 2.3vw, 40px) clamp(12px, 1.6vh, 22px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(12px, 1.8vh, 20px);
+}
+
+.layout-fusion_briefing .zone-header-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.24fr);
+  gap: clamp(14px, 1.8vw, 28px);
+  padding-bottom: clamp(10px, 1.4vh, 18px);
+  border-bottom: 1px solid var(--aw-rule);
+  align-items: end;
+  max-height: 26vh;
+}
+
+.layout-fusion_briefing .zone-right {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  box-shadow: -18px 0 42px rgba(4, 10, 15, 0.34);
+}
+
+.layout-fusion_briefing .zone-right .hd-slot {
+  padding: clamp(18px, 2.3vh, 30px) clamp(20px, 2.1vw, 32px) clamp(14px, 1.8vh, 22px);
+}
+
+/* ==========================================================================
+   LAYOUT 1L: fusion_briefing_left (36/64 Mirrored, Editorial Left)
+   ========================================================================== */
+.layout-fusion_briefing_left {
+  grid-template-columns: minmax(350px, 1fr) minmax(0, 1.82fr);
+}
+
+.layout-fusion_briefing_left .zone-side-left {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  box-shadow: 18px 0 42px rgba(4, 10, 15, 0.34);
+  z-index: 3;
+}
+
+.layout-fusion_briefing_left .zone-side-left .hd-slot {
+  padding: clamp(18px, 2.3vh, 30px) clamp(20px, 2.1vw, 32px) clamp(14px, 1.8vh, 22px);
+}
+
+.layout-fusion_briefing_left .zone-main-right {
+  padding: clamp(16px, 2.2vh, 28px) clamp(22px, 2.3vw, 40px) clamp(12px, 1.6vh, 22px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(12px, 1.8vh, 20px);
+}
+
+.layout-fusion_briefing_left .zone-header-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.24fr);
+  gap: clamp(14px, 1.8vw, 28px);
+  padding-bottom: clamp(10px, 1.4vh, 18px);
+  border-bottom: 1px solid var(--aw-rule);
+  align-items: end;
+  max-height: 26vh;
+}
+
+/* ==========================================================================
+   LAYOUT 2: fusion_split (62/38, Stacked Right Panels)
+   ========================================================================== */
+.layout-fusion_split {
+  grid-template-columns: minmax(0, 1.66fr) minmax(360px, 1fr);
+}
+
+.layout-fusion_split .zone-left {
+  padding: clamp(16px, 2.2vh, 28px) clamp(22px, 2.3vw, 38px) clamp(12px, 1.6vh, 22px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(12px, 1.8vh, 20px);
+}
+
+.layout-fusion_split .zone-header-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: clamp(14px, 1.8vw, 26px);
+  padding-bottom: clamp(10px, 1.4vh, 16px);
+  border-bottom: 1px solid var(--aw-rule);
+  align-items: end;
+  max-height: 24vh;
+}
+
+.layout-fusion_split .zone-right {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: minmax(0, 1.18fr) minmax(0, 1fr);
+  box-shadow: -18px 0 42px rgba(4, 10, 15, 0.34);
+}
+
+.layout-fusion_split .zone-right .hd-slot {
+  padding: clamp(16px, 2vh, 26px) clamp(20px, 2vw, 30px) clamp(12px, 1.6vh, 20px);
+}
+
+/* ==========================================================================
+   LAYOUT 2L: fusion_split_left (38/62 Mirrored, Stacked Left Panels)
+   ========================================================================== */
+.layout-fusion_split_left {
+  grid-template-columns: minmax(360px, 1fr) minmax(0, 1.66fr);
+}
+
+.layout-fusion_split_left .zone-side-left {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: minmax(0, 1.18fr) minmax(0, 1fr);
+  box-shadow: 18px 0 42px rgba(4, 10, 15, 0.34);
+  z-index: 3;
+}
+
+.layout-fusion_split_left .zone-side-left .hd-slot {
+  padding: clamp(16px, 2vh, 26px) clamp(20px, 2vw, 30px) clamp(12px, 1.6vh, 20px);
+}
+
+.layout-fusion_split_left .zone-main-right {
+  padding: clamp(16px, 2.2vh, 28px) clamp(22px, 2.3vw, 38px) clamp(12px, 1.6vh, 22px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(12px, 1.8vh, 20px);
+}
+
+.layout-fusion_split_left .zone-header-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: clamp(14px, 1.8vw, 26px);
+  padding-bottom: clamp(10px, 1.4vh, 16px);
+  border-bottom: 1px solid var(--aw-rule);
+  align-items: end;
+  max-height: 24vh;
+}
+
+/* ==========================================================================
+   LAYOUT 3: hud_showcase (65/35 Full-Stage Left + Split Right)
+   ========================================================================== */
+.layout-hud_showcase {
+  grid-template-columns: minmax(0, 1.86fr) minmax(350px, 1fr);
+}
+
+.layout-hud_showcase .zone-stage {
+  padding: clamp(16px, 2.1vh, 28px) clamp(22px, 2.4vw, 42px) clamp(12px, 1.6vh, 22px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.layout-hud_showcase .zone-right {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: minmax(0, 0.90fr) minmax(0, 1.38fr);
+  box-shadow: -18px 0 42px rgba(4, 10, 15, 0.36);
+}
+
+.layout-hud_showcase .zone-right .hd-slot {
+  padding: clamp(15px, 1.9vh, 24px) clamp(18px, 1.9vw, 30px) clamp(12px, 1.6vh, 20px);
+}
+
+/* ==========================================================================
+   LAYOUT 3L: hud_showcase_left (35/65 Mirrored, Split Left + Full-Stage Right)
+   ========================================================================== */
+.layout-hud_showcase_left {
+  grid-template-columns: minmax(350px, 1fr) minmax(0, 1.86fr);
+}
+
+.layout-hud_showcase_left .zone-side-left {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: minmax(0, 0.90fr) minmax(0, 1.38fr);
+  box-shadow: 18px 0 42px rgba(4, 10, 15, 0.36);
+  z-index: 3;
+}
+
+.layout-hud_showcase_left .zone-side-left .hd-slot {
+  padding: clamp(15px, 1.9vh, 24px) clamp(18px, 1.9vw, 30px) clamp(12px, 1.6vh, 20px);
+}
+
+.layout-hud_showcase_left .zone-stage {
+  padding: clamp(16px, 2.1vh, 28px) clamp(22px, 2.4vw, 42px) clamp(12px, 1.6vh, 22px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* ==========================================================================
+   LAYOUT 4: dual_horizon (Full-Width Top Banner + 50/50 Slate & Paper Split)
+   ========================================================================== */
+.layout-dual_horizon {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.layout-dual_horizon .zone-banner {
+  padding: clamp(12px, 1.6vh, 20px) clamp(24px, 2.4vw, 40px);
+  border-bottom: 1px solid var(--aw-rule);
+  display: grid;
+  align-items: end;
+  max-height: 22vh;
+}
+
+.layout-dual_horizon .zone-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.layout-dual_horizon .zone-cols .hd-slot {
+  padding: clamp(18px, 2.2vh, 28px) clamp(22px, 2.3vw, 36px);
+}
+
+.layout-dual_horizon .zone-cols .hd-slot[data-surface="paper"] {
+  box-shadow: -14px 0 36px rgba(4, 10, 15, 0.28);
+}
+
+.layout-dual_horizon .zone-footer {
+  padding: 8px clamp(24px, 2.4vw, 40px);
+  border-top: 1px solid rgba(230, 250, 252, 0.14);
+  background: rgba(var(--hd-deep-rgb, 15, 31, 43), 0.55);
+}
+
+/* ==========================================================================
+   LAYOUT 5: tri_column (Top Banner + 3 Architectural Columns)
+   ========================================================================== */
+.layout-tri_column {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.layout-tri_column .zone-banner {
+  padding: clamp(12px, 1.6vh, 20px) clamp(24px, 2.4vw, 40px);
+  border-bottom: 1px solid var(--aw-rule);
+  display: grid;
+  align-items: end;
+  max-height: 22vh;
+}
+
+.layout-tri_column .zone-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.05fr);
+  min-height: 0;
+}
+
+.layout-tri_column .zone-cols .hd-slot {
+  padding: clamp(16px, 2vh, 26px) clamp(18px, 1.8vw, 28px);
+}
+
+.layout-tri_column .zone-cols .hd-slot[data-slot="col_2"] {
+  border-left: 1px solid rgba(230, 250, 252, 0.14);
+}
+
+.layout-tri_column .zone-cols .hd-slot[data-surface="paper"] {
+  box-shadow: -14px 0 36px rgba(4, 10, 15, 0.28);
+}
+
+.layout-tri_column .zone-footer {
+  padding: 8px clamp(24px, 2.4vw, 40px);
+  border-top: 1px solid rgba(230, 250, 252, 0.14);
+  background: rgba(var(--hd-deep-rgb, 15, 31, 43), 0.55);
+}
+
+/* Footer strip inside main column of fusion layouts (both Right and Left variants) */
+.zone-left .slot-footer-wrap,
+.zone-main-right .slot-footer-wrap {
+  padding-top: 6px;
+  border-top: 1px solid rgba(230, 250, 252, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.zone-left .slot-footer-wrap .bleed-word,
+.zone-main-right .slot-footer-wrap .bleed-word {
+  flex: none;
+}
+
+.zone-left .slot-footer-wrap .hd-slot,
+.zone-main-right .slot-footer-wrap .hd-slot {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  container-type: inline-size;
+}
+
+.zone-main-right .bleed-word {
+  margin-left: 0;
+}
+
+body[data-theme="daylight-glass"] .zone-header-pair,
+body[data-theme="daylight-glass"] .zone-banner {
+  border-bottom-color: rgba(75, 61, 55, 0.24);
+}
+
+body[data-theme="daylight-glass"] .zone-side-left .hd-slot[data-surface="paper"] {
+  border-left: none;
+  border-right: 1px solid rgba(75, 61, 55, 0.20);
+}
+
+body[data-theme="daylight-glass"] .zone-left .slot-footer-wrap,
+body[data-theme="daylight-glass"] .zone-main-right .slot-footer-wrap {
+  background: var(--hd-glass-console);
+  color: rgba(230, 250, 252, 0.82);
+  margin: 0 calc(-1 * clamp(22px, 2.3vw, 40px)) calc(-1 * clamp(12px, 1.6vh, 22px));
+  padding: 6px clamp(22px, 2.3vw, 40px);
+  border-top: 2px solid var(--hd-glass-lime);
+}

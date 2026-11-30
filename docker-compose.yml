@@ -1,0 +1,21 @@
+services:
+  myvyu:
+    build: .
+    container_name: myvyu
+    restart: unless-stopped
+    ports:
+      - "${MYVYU_DISPLAY_HOST_PORT:-8080}:8080"                                 # Ambient Display Frontend
+      - "${MYVYU_ADMIN_HOST_BIND:-127.0.0.1}:${MYVYU_ADMIN_HOST_PORT:-8081}:8081" # Internal Web Admin UI (localhost by default)
+    environment:
+      - TZ=${TZ:-America/New_York}
+      - MYVYU_DATA_DIR=/var/www/data
+      - MYVYU_DISPLAY_PORT=${MYVYU_DISPLAY_HOST_PORT:-8080}
+      - MYVYU_DISPLAY_BASE_URL=${MYVYU_DISPLAY_BASE_URL:-}
+      - MYVYU_ADMIN_PASSWORD=${MYVYU_ADMIN_PASSWORD:-}
+      - MYVYU_ADMIN_ALLOWED_HOSTS=${MYVYU_ADMIN_ALLOWED_HOSTS:-}
+      - MYVYU_ALLOW_PRIVATE_NETWORKS=${MYVYU_ALLOW_PRIVATE_NETWORKS:-false}
+    volumes:
+      - myvyu_data:/var/www/data
+
+volumes:
+  myvyu_data:
