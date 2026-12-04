@@ -12,6 +12,22 @@ final class RotationRepository
     public const TRANSITIONS = ['crossfade', 'slide', 'rise', 'wipe', 'zoom', 'cut'];
     public const TRANSITION_SCOPES = ['page', 'widgets'];
 
+    /**
+     * Content scale presets (percent). The rotation player lays each slide out on a
+     * smaller virtual canvas (viewport / scale) and enlarges it to fill the screen, so
+     * small high-resolution panels get larger text without changing the device zoom.
+     */
+    public const CONTENT_SCALES = [
+        100 => 'Native — 100% (large or distant-optimised screens)',
+        115 => 'Comfortable — 115%',
+        125 => 'Large — 125%',
+        140 => 'Larger — 140%',
+        150 => 'Wall Glance — 150%',
+        165 => 'Wall Glance+ — 165%',
+        175 => 'Across the Room — 175% (e.g. 1080p panel at 15–17")',
+        200 => 'Maximum — 200% (1080p panel under 14", or 4K panels)',
+    ];
+
     public static function sanitizeTransition(?string $val): string
     {
         return in_array($val ?? '', self::TRANSITIONS, true) ? (string)$val : 'crossfade';
@@ -20,6 +36,12 @@ final class RotationRepository
     public static function sanitizeScope(?string $val): string
     {
         return in_array($val ?? '', self::TRANSITION_SCOPES, true) ? (string)$val : 'page';
+    }
+
+    public static function sanitizeContentScale(mixed $val): int
+    {
+        $n = (int)$val;
+        return array_key_exists($n, self::CONTENT_SCALES) ? $n : 100;
     }
 
     public static function all(): array
@@ -80,8 +102,8 @@ final class RotationRepository
         $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
-                'INSERT INTO rotations (slug_token, name, interval_seconds, transition, transition_scope, show_indicator, enabled, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO rotations (slug_token, name, interval_seconds, transition, transition_scope, content_scale, show_indicator, enabled, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
                 Helpers::generateToken(),
@@ -89,6 +111,7 @@ final class RotationRepository
                 max(5, (int)($data['interval_seconds'] ?? 30)),
                 self::sanitizeTransition((string)($data['transition'] ?? 'crossfade')),
                 self::sanitizeScope((string)($data['transition_scope'] ?? 'page')),
+                self::sanitizeContentScale($data['content_scale'] ?? 100),
                 !empty($data['show_indicator']) ? 1 : 0,
                 !empty($data['enabled']) ? 1 : 0,
                 $now,
@@ -111,7 +134,7 @@ final class RotationRepository
         try {
             $stmt = $pdo->prepare(
                 'UPDATE rotations
-                 SET name = ?, interval_seconds = ?, transition = ?, transition_scope = ?, show_indicator = ?, enabled = ?, updated_at = ?
+                 SET name = ?, interval_seconds = ?, transition = ?, transition_scope = ?, content_scale = ?, show_indicator = ?, enabled = ?, updated_at = ?
                  WHERE id = ?'
             );
             $stmt->execute([
@@ -119,6 +142,7 @@ final class RotationRepository
                 max(5, (int)($data['interval_seconds'] ?? 30)),
                 self::sanitizeTransition((string)($data['transition'] ?? 'crossfade')),
                 self::sanitizeScope((string)($data['transition_scope'] ?? 'page')),
+                self::sanitizeContentScale($data['content_scale'] ?? 100),
                 !empty($data['show_indicator']) ? 1 : 0,
                 !empty($data['enabled']) ? 1 : 0,
                 gmdate('c'),

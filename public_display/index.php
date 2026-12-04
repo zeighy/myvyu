@@ -154,6 +154,7 @@ if (preg_match('#^/api/r/([A-Za-z0-9_-]{16,128})$#', $uriPath, $m)) {
         'interval' => (int)$rot['interval_seconds'],
         'transition' => (string)$rot['transition'],
         'transition_scope' => (string)($rot['transition_scope'] ?? 'page'),
+        'content_scale' => RotationRepository::sanitizeContentScale($rot['content_scale'] ?? 100),
         'show_indicator' => (int)$rot['show_indicator'] === 1,
         'slides' => $slides,
     ]);

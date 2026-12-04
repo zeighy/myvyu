@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use MyVyu\AppearanceRegistry;
 use MyVyu\Helpers;
+use MyVyu\Repositories\RotationRepository;
 
 $p = $data['page'];
 $appearance = $data['appearance'] ?? AppearanceRegistry::get();
@@ -16,6 +17,8 @@ $rotAnim = in_array($_GET['rot_anim'] ?? '', ['crossfade', 'slide', 'rise', 'wip
     : 'crossfade';
 $rotDir = (($_GET['rot_dir'] ?? '1') === '-1') ? '-1' : '1';
 $preEnter = $rotScope === 'widgets' && $rotAnim !== 'cut';
+// Content scale applied by the rotation player (virtual canvas enlarged to fill the screen)
+$contentScale = RotationRepository::sanitizeContentScale($_GET['content_scale'] ?? 100);
 $initialJson = Helpers::jsonForHtml($data);
 $bodyMotionAttrs = sprintf(
     ' data-anim-wash="%s" data-anim-sheen="%s" data-anim-hairline="%s" data-anim-pulse="%s" data-anim-weather="%s" data-motion-speed="%s" data-bg-blur="%s"',
@@ -43,7 +46,7 @@ $bodyMotionAttrs = sprintf(
   <link rel="stylesheet" href="<?= Helpers::e(Helpers::asset('/assets/widgets.css')) ?>" />
   <style id="myvyu-appearance-vars"><?= AppearanceRegistry::cssVariablesBlock($appearance) ?></style>
 </head>
-<body data-layout="<?= Helpers::e($layoutId) ?>" data-theme="<?= Helpers::e($theme) ?>" data-texture="<?= Helpers::e($texture) ?>"<?= $bodyMotionAttrs ?><?= $preEnter ? ' data-rot-stage="pre-enter" data-rot-anim="' . Helpers::e($rotAnim) . '" data-rot-dir="' . Helpers::e($rotDir) . '"' : '' ?>>
+<body data-layout="<?= Helpers::e($layoutId) ?>" data-content-scale="<?= (int)$contentScale ?>" data-theme="<?= Helpers::e($theme) ?>" data-texture="<?= Helpers::e($texture) ?>"<?= $bodyMotionAttrs ?><?= $preEnter ? ' data-rot-stage="pre-enter" data-rot-anim="' . Helpers::e($rotAnim) . '" data-rot-dir="' . Helpers::e($rotDir) . '"' : '' ?>>
 <?php
   $effMood = (!empty($motion['weather_override']) && $motion['weather_override'] !== 'auto') ? (string)$motion['weather_override'] : (string)$p['mood'];
   $customBgActive = (($motion['bg_effect'] ?? '') === 'custom_url') && !empty($motion['custom_bg_url']);

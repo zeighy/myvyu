@@ -1824,7 +1824,13 @@ body[data-theme="daylight-glass"] .w-clk-time { color: var(--hd-glass-umber); te
 
 /* Interactive Wire Queue Strip below Center-Stage News */
 .w-news-rail {
-  flex: none;
+  /* Yields height to the hero stage on short canvases; rows that no longer fit are
+     dropped whole by the overflow fit pass. */
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 42%;
+  overflow: hidden;
+  align-content: start;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(6px, 0.9vw, 12px);
@@ -1983,4 +1989,32 @@ body[data-theme="daylight-glass"] .w-clk-time { color: var(--hd-glass-umber); te
   .w-news-rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* === Short hero news stages (data-room set by widgets.js from the measured stage height) === */
+.w-news-stage[data-room="tight"] .w-news-stage-title,
+.w-news-stage[data-room="cramped"] .w-news-stage-title {
+  -webkit-line-clamp: 2;
+}
+.w-news-stage[data-room="tight"] .w-news-stage-excerpt {
+  -webkit-line-clamp: 2;
+}
+.w-news-stage[data-room="cramped"] .w-news-stage-excerpt {
+  display: none;
+}
+
+/* === Overflow Fit: rows that would be sliced by their panel edge are hidden whole (see widgets.js fitSlot) === */
+.is-fit-clipped {
+  visibility: hidden !important;
+}
+/* Keep natural row heights in flex lists so a tight panel drops whole rows (above)
+   instead of squeezing every row until its own text is cut off. */
+.ev-item,
+.w-ag-row,
+.w-wire-item,
+.w-todo-row,
+.w-mkt-row,
+.w-tr-row,
+.w-ed-line {
+  flex-shrink: 0;
 }

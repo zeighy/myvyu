@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use MyVyu\Helpers;
 use MyVyu\LayoutRegistry;
+use MyVyu\Repositories\RotationRepository;
 
 $action = $isEdit ? ('/rotations/' . (int)$rotation['id'] . '/update') : '/rotations/create';
 $slides = $rotation['slides'] ?? [];
@@ -55,6 +56,16 @@ if (empty($slides) && !empty($allPages)) {
           <option value="widgets" <?= $curScope === 'widgets' ? 'selected' : '' ?>>Individual Widgets — Staggered widget exit &amp; entrance</option>
         </select>
         <div class="field-hint">In Individual Widgets mode, outgoing widgets animate out in sequence while the ambient backdrop stays calm, then the next page's widgets animate in individually.</div>
+      </div>
+      <div class="field">
+        <label>Content Scale</label>
+        <?php $curScale = RotationRepository::sanitizeContentScale($rotation['content_scale'] ?? 100); ?>
+        <select name="content_scale">
+          <?php foreach (RotationRepository::CONTENT_SCALES as $pct => $scaleLabel): ?>
+            <option value="<?= (int)$pct ?>" <?= $curScale === (int)$pct ? 'selected' : '' ?>><?= Helpers::e($scaleLabel) ?></option>
+          <?php endforeach; ?>
+        </select>
+        <div class="field-hint">Enlarges text and widgets for small high-resolution screens viewed from a distance. Keep the display browser at 100% zoom: each page is laid out on a smaller virtual canvas and scaled up to fill the screen, and widgets show fewer, larger items so nothing overlaps or runs off screen.</div>
       </div>
     </div>
     <div style="display:flex; gap:20px; margin-top:8px;">
