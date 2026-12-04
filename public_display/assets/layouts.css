@@ -91,7 +91,7 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
   display: grid;
   place-items: center;
   border: 1px dashed rgba(230, 250, 252, 0.16);
-  font-size: 10px;
+  font-size: calc(10px * var(--mv-text-sm, 1));
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;

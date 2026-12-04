@@ -65,7 +65,17 @@ if (empty($slides) && !empty($allPages)) {
             <option value="<?= (int)$pct ?>" <?= $curScale === (int)$pct ? 'selected' : '' ?>><?= Helpers::e($scaleLabel) ?></option>
           <?php endforeach; ?>
         </select>
-        <div class="field-hint">Enlarges text and widgets for small high-resolution screens viewed from a distance. Keep the display browser at 100% zoom: each page is laid out on a smaller virtual canvas and scaled up to fill the screen, and widgets show fewer, larger items so nothing overlaps or runs off screen.</div>
+        <div class="field-hint">Enlarges the whole page — text, icons, spacing — for small high-resolution screens. Keep the display browser at 100% zoom: each page is laid out on a smaller virtual canvas and scaled up to fill the screen, and widgets show fewer, larger items so nothing overlaps or runs off screen.</div>
+      </div>
+      <div class="field">
+        <label>Text Size</label>
+        <?php $curText = RotationRepository::sanitizeTextScale($rotation['text_scale'] ?? 100); ?>
+        <select name="text_scale">
+          <?php foreach (RotationRepository::TEXT_SCALES as $pct => $textLabel): ?>
+            <option value="<?= (int)$pct ?>" <?= $curText === (int)$pct ? 'selected' : '' ?>><?= Helpers::e($textLabel) ?></option>
+          <?php endforeach; ?>
+        </select>
+        <div class="field-hint">Boosts text on top of Content Scale for reading at a glance from across the room. Small labels and body text grow the most; clocks and big temperatures grow a little. Longer lists show fewer rows. Wall panels around 15–17" at 1080p: try Content Scale 150–175% with Text Size 140–150%.</div>
       </div>
     </div>
     <div style="display:flex; gap:20px; margin-top:8px;">

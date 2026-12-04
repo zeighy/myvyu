@@ -246,7 +246,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   gap: 16px;
   padding-top: 6px;
   border-top: 1px solid rgba(230, 250, 252, 0.12);
-  font-size: clamp(8.5px, 0.68vw, 10px);
+  font-size: calc(clamp(8.5px, 0.68vw, 10px) * var(--mv-text-sm, 1));
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(206, 228, 240, 0.54);
@@ -256,7 +256,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
 
 .bleed-word {
   margin-left: 0;
-  font-size: clamp(18px, 1.9vw, 32px);
+  font-size: calc(clamp(18px, 1.9vw, 32px) * var(--mv-text-md, 1));
   font-weight: 200;
   letter-spacing: 0.05em;
   text-transform: none;
@@ -277,7 +277,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: clamp(8.5px, 0.66vw, 10px);
+  font-size: calc(clamp(8.5px, 0.66vw, 10px) * var(--mv-text-sm, 1));
   font-weight: 600;
   letter-spacing: 0.08em;
   color: rgba(230, 245, 252, 0.86);
@@ -288,7 +288,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   color: #071922;
   font-weight: 800;
   padding: 1px 5px;
-  font-size: clamp(8px, 0.6vw, 9px);
+  font-size: calc(clamp(8px, 0.6vw, 9px) * var(--mv-text-sm, 1));
   letter-spacing: 0.08em;
 }
 
@@ -324,7 +324,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
 }
 
 .week-title {
-  font-size: clamp(12.5px, 1.12vw, 18px);
+  font-size: calc(clamp(12.5px, 1.12vw, 18px) * var(--mv-text-md, 1));
   font-weight: 300;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -335,7 +335,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: clamp(8.5px, 0.7vw, 10px);
+  font-size: calc(clamp(8.5px, 0.7vw, 10px) * var(--mv-text-sm, 1));
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -388,14 +388,14 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
 }
 
 .d-dow {
-  font-size: clamp(9.5px, 0.76vw, 12px);
+  font-size: calc(clamp(9.5px, 0.76vw, 12px) * var(--mv-text-sm, 1));
   font-weight: 300;
   letter-spacing: 0.08em;
   color: rgba(230, 244, 250, 0.72);
 }
 
 .d-num {
-  font-size: clamp(16px, 1.5vw, 25px);
+  font-size: calc(clamp(16px, 1.5vw, 25px) * var(--mv-text-md, 1));
   font-weight: 600;
   line-height: 1;
   color: #ffffff;
@@ -408,7 +408,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   align-items: center;
   gap: 5px;
   margin: 0 0 6px;
-  font-size: 7.5px;
+  font-size: calc(7.5px * var(--mv-text-sm, 1));
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--hd-ed-signal);
@@ -445,7 +445,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
 .ev-item {
   padding: clamp(3px, 0.42vh, 5px) 6px;
   border-left: 2px solid rgba(181, 213, 237, 0.36);
-  font-size: clamp(9px, 0.72vw, 11.5px);
+  font-size: calc(clamp(9px, 0.72vw, 11.5px) * var(--mv-text-sm, 1));
   font-weight: 600;
   line-height: 1.24;
   letter-spacing: 0.02em;
@@ -456,7 +456,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
 
 .ev-item small {
   display: block;
-  font-size: clamp(7.5px, 0.58vw, 9px);
+  font-size: calc(clamp(7.5px, 0.58vw, 9px) * var(--mv-text-sm, 1));
   font-weight: 500;
   letter-spacing: 0.06em;
   opacity: 0.70;
@@ -477,7 +477,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
 .ev-item.focus small { color: #072017; opacity: 0.82; }
 
 .d-open {
-  font-size: 8.5px;
+  font-size: calc(8.5px * var(--mv-text-sm, 1));
   font-weight: 300;
   letter-spacing: 0.1em;
   text-transform: uppercase;

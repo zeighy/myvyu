@@ -700,6 +700,7 @@ if ($uriPath === '/rotations/new' && $method === 'GET') {
             'transition' => 'crossfade',
             'transition_scope' => 'page',
             'content_scale' => 100,
+            'text_scale' => 100,
             'show_indicator' => 1,
             'enabled' => 1,
             'slides' => [],
@@ -732,6 +733,7 @@ if ($uriPath === '/rotations/create' && $method === 'POST') {
         'transition' => (string)($_POST['transition'] ?? 'crossfade'),
         'transition_scope' => (string)($_POST['transition_scope'] ?? 'page'),
         'content_scale' => (int)($_POST['content_scale'] ?? 100),
+        'text_scale' => (int)($_POST['text_scale'] ?? 100),
         'show_indicator' => !empty($_POST['show_indicator']),
         'enabled' => !empty($_POST['enabled']),
     ], $parseSlides($_POST));
@@ -768,6 +770,7 @@ if (preg_match('#^/rotations/(\d+)/update$#', $uriPath, $m) && $method === 'POST
         'transition' => (string)($_POST['transition'] ?? 'crossfade'),
         'transition_scope' => (string)($_POST['transition_scope'] ?? 'page'),
         'content_scale' => (int)($_POST['content_scale'] ?? 100),
+        'text_scale' => (int)($_POST['text_scale'] ?? 100),
         'show_indicator' => !empty($_POST['show_indicator']),
         'enabled' => !empty($_POST['enabled']),
     ], $parseSlides($_POST));

@@ -7,7 +7,7 @@ use PDO;
 
 final class Database
 {
-    private const SCHEMA_VERSION = '4';
+    private const SCHEMA_VERSION = '5';
     private static ?PDO $pdo = null;
 
     public static function path(): string
@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS rotations (
     transition TEXT NOT NULL DEFAULT 'crossfade',
     transition_scope TEXT NOT NULL DEFAULT 'page',
     content_scale INTEGER NOT NULL DEFAULT 100,
+    text_scale INTEGER NOT NULL DEFAULT 100,
     show_indicator INTEGER NOT NULL DEFAULT 1,
     enabled INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL,
@@ -189,6 +190,9 @@ SQL);
         }
         if (!in_array('content_scale', $rotCols, true)) {
             $pdo->exec('ALTER TABLE rotations ADD COLUMN content_scale INTEGER NOT NULL DEFAULT 100;');
+        }
+        if (!in_array('text_scale', $rotCols, true)) {
+            $pdo->exec('ALTER TABLE rotations ADD COLUMN text_scale INTEGER NOT NULL DEFAULT 100;');
         }
         $widCols = array_column($pdo->query('PRAGMA table_info(widgets)')->fetchAll(), 'name');
         if (!in_array('share_token', $widCols, true)) {

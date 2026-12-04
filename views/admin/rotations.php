@@ -36,6 +36,9 @@ $displayBase = $settings['display_base_url'] ?? '';
             <?php if ((int)($r['content_scale'] ?? 100) > 100): ?>
               <span class="badge badge-muted">SCALE <?= (int)$r['content_scale'] ?>%</span>
             <?php endif; ?>
+            <?php if ((int)($r['text_scale'] ?? 100) > 100): ?>
+              <span class="badge badge-muted">TEXT <?= (int)$r['text_scale'] ?>%</span>
+            <?php endif; ?>
             <?php if (!$enabled): ?><span class="badge badge-alert">DISABLED</span><?php endif; ?>
           </div>
           <h2 class="page-name"><?= Helpers::e((string)$r['name']) ?></h2>

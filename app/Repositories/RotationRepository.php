@@ -38,9 +38,47 @@ final class RotationRepository
         return in_array($val ?? '', self::TRANSITION_SCOPES, true) ? (string)$val : 'page';
     }
 
+    /**
+     * Text size presets (percent). Multiplies widget typography on top of Content Scale:
+     * small labels and body text get the full boost, mid-size titles about 60% of it and
+     * large display figures (clock, temperatures) about 25%, so hierarchy is kept and
+     * headline numbers don't overflow their slots.
+     */
+    public const TEXT_SCALES = [
+        100 => 'Standard — 100%',
+        115 => 'Comfortable — 115%',
+        125 => 'Large — 125%',
+        140 => 'Larger — 140%',
+        150 => 'Extra Large — 150% (wall viewing)',
+        175 => 'Huge — 175%',
+        200 => 'Maximum — 200%',
+    ];
+
+    public static function sanitizeTextScale(mixed $val): int
+    {
+        $n = is_scalar($val) ? (int)$val : 100;
+        return array_key_exists($n, self::TEXT_SCALES) ? $n : 100;
+    }
+
+    /**
+     * CSS custom properties for a text scale: --mv-text-sm (≤16px text, full boost),
+     * --mv-text-md (≤32px, 60%) and --mv-text-lg (display figures, 25%).
+     */
+    public static function textScaleCssVars(int $pct): string
+    {
+        $boost = max(0, self::sanitizeTextScale($pct) / 100 - 1);
+        $fmt = static fn(float $f): string => rtrim(rtrim(number_format($f, 3, '.', ''), '0'), '.');
+        return sprintf(
+            '--mv-text-sm: %s; --mv-text-md: %s; --mv-text-lg: %s;',
+            $fmt(1 + $boost),
+            $fmt(1 + $boost * 0.6),
+            $fmt(1 + $boost * 0.25)
+        );
+    }
+
     public static function sanitizeContentScale(mixed $val): int
     {
-        $n = (int)$val;
+        $n = is_scalar($val) ? (int)$val : 100;
         return array_key_exists($n, self::CONTENT_SCALES) ? $n : 100;
     }
 
@@ -102,8 +140,8 @@ final class RotationRepository
         $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
-                'INSERT INTO rotations (slug_token, name, interval_seconds, transition, transition_scope, content_scale, show_indicator, enabled, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO rotations (slug_token, name, interval_seconds, transition, transition_scope, content_scale, text_scale, show_indicator, enabled, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
                 Helpers::generateToken(),
@@ -112,6 +150,7 @@ final class RotationRepository
                 self::sanitizeTransition((string)($data['transition'] ?? 'crossfade')),
                 self::sanitizeScope((string)($data['transition_scope'] ?? 'page')),
                 self::sanitizeContentScale($data['content_scale'] ?? 100),
+                self::sanitizeTextScale($data['text_scale'] ?? 100),
                 !empty($data['show_indicator']) ? 1 : 0,
                 !empty($data['enabled']) ? 1 : 0,
                 $now,
@@ -134,7 +173,7 @@ final class RotationRepository
         try {
             $stmt = $pdo->prepare(
                 'UPDATE rotations
-                 SET name = ?, interval_seconds = ?, transition = ?, transition_scope = ?, content_scale = ?, show_indicator = ?, enabled = ?, updated_at = ?
+                 SET name = ?, interval_seconds = ?, transition = ?, transition_scope = ?, content_scale = ?, text_scale = ?, show_indicator = ?, enabled = ?, updated_at = ?
                  WHERE id = ?'
             );
             $stmt->execute([
@@ -143,6 +182,7 @@ final class RotationRepository
                 self::sanitizeTransition((string)($data['transition'] ?? 'crossfade')),
                 self::sanitizeScope((string)($data['transition_scope'] ?? 'page')),
                 self::sanitizeContentScale($data['content_scale'] ?? 100),
+                self::sanitizeTextScale($data['text_scale'] ?? 100),
                 !empty($data['show_indicator']) ? 1 : 0,
                 !empty($data['enabled']) ? 1 : 0,
                 gmdate('c'),

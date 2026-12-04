@@ -19,6 +19,7 @@ foreach ($rotation['slides'] as $s) {
 $transition = (string)($rotation['transition'] ?? 'crossfade');
 $transitionScope = (string)($rotation['transition_scope'] ?? 'page');
 $contentScale = RotationRepository::sanitizeContentScale($rotation['content_scale'] ?? 100);
+$textScale = RotationRepository::sanitizeTextScale($rotation['text_scale'] ?? 100);
 
 $rotJson = Helpers::jsonForHtml([
     'token' => (string)$rotation['slug_token'],
@@ -27,6 +28,7 @@ $rotJson = Helpers::jsonForHtml([
     'transition' => $transition,
     'transition_scope' => $transitionScope,
     'content_scale' => $contentScale,
+    'text_scale' => $textScale,
     'show_indicator' => (int)$rotation['show_indicator'] === 1,
     'slides' => $slides,
 ]);
@@ -331,6 +333,10 @@ $rotJson = Helpers::jsonForHtml([
         const scalePct = getContentScale();
         if (scalePct !== 100) {
           params.push(`content_scale=${scalePct}`);
+        }
+        const textPct = Number(config.text_scale) || 100;
+        if (textPct !== 100) {
+          params.push(`text_scale=${encodeURIComponent(textPct)}`);
         }
         if (scope === 'widgets' && anim !== 'cut') {
           params.push(`rot_scope=widgets&rot_anim=${encodeURIComponent(anim)}&rot_dir=${dir < 0 ? -1 : 1}`);
