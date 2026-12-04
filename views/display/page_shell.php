@@ -19,6 +19,8 @@ $rotDir = (($_GET['rot_dir'] ?? '1') === '-1') ? '-1' : '1';
 $preEnter = $rotScope === 'widgets' && $rotAnim !== 'cut';
 // Content scale applied by the rotation player (virtual canvas enlarged to fill the screen)
 $contentScale = RotationRepository::sanitizeContentScale($_GET['content_scale'] ?? 100);
+// Text size boost (from the rotation, or ?text_scale= on a direct page link)
+$textScale = RotationRepository::sanitizeTextScale($_GET['text_scale'] ?? 100);
 $initialJson = Helpers::jsonForHtml($data);
 $bodyMotionAttrs = sprintf(
     ' data-anim-wash="%s" data-anim-sheen="%s" data-anim-hairline="%s" data-anim-pulse="%s" data-anim-weather="%s" data-motion-speed="%s" data-bg-blur="%s"',
@@ -32,7 +34,7 @@ $bodyMotionAttrs = sprintf(
 );
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"<?= $textScale !== 100 ? ' style="' . Helpers::e(RotationRepository::textScaleCssVars($textScale)) . '"' : '' ?>>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -46,7 +48,7 @@ $bodyMotionAttrs = sprintf(
   <link rel="stylesheet" href="<?= Helpers::e(Helpers::asset('/assets/widgets.css')) ?>" />
   <style id="myvyu-appearance-vars"><?= AppearanceRegistry::cssVariablesBlock($appearance) ?></style>
 </head>
-<body data-layout="<?= Helpers::e($layoutId) ?>" data-content-scale="<?= (int)$contentScale ?>" data-theme="<?= Helpers::e($theme) ?>" data-texture="<?= Helpers::e($texture) ?>"<?= $bodyMotionAttrs ?><?= $preEnter ? ' data-rot-stage="pre-enter" data-rot-anim="' . Helpers::e($rotAnim) . '" data-rot-dir="' . Helpers::e($rotDir) . '"' : '' ?>>
+<body data-layout="<?= Helpers::e($layoutId) ?>" data-content-scale="<?= (int)$contentScale ?>" data-text-scale="<?= (int)$textScale ?>" data-theme="<?= Helpers::e($theme) ?>" data-texture="<?= Helpers::e($texture) ?>"<?= $bodyMotionAttrs ?><?= $preEnter ? ' data-rot-stage="pre-enter" data-rot-anim="' . Helpers::e($rotAnim) . '" data-rot-dir="' . Helpers::e($rotDir) . '"' : '' ?>>
 <?php
   $effMood = (!empty($motion['weather_override']) && $motion['weather_override'] !== 'auto') ? (string)$motion['weather_override'] : (string)$p['mood'];
   $customBgActive = (($motion['bg_effect'] ?? '') === 'custom_url') && !empty($motion['custom_bg_url']);
@@ -155,7 +157,7 @@ $bodyMotionAttrs = sprintf(
       </main>
       <footer class="layout-zone zone-footer">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;">
-          <div class="bleed-word" style="font-size:22px;flex:none;"><?= Helpers::e($p['title']) ?></div>
+          <div class="bleed-word" style="font-size:calc(22px * var(--mv-text-md, 1));flex:none;"><?= Helpers::e($p['title']) ?></div>
           <div class="hd-slot" data-slot="footer_strip" data-surface="slate" style="flex:1;min-width:0;min-height:22px;container-type:inline-size;"></div>
         </div>
       </footer>
@@ -171,7 +173,7 @@ $bodyMotionAttrs = sprintf(
       </main>
       <footer class="layout-zone zone-footer">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;">
-          <div class="bleed-word" style="font-size:22px;flex:none;"><?= Helpers::e($p['title']) ?></div>
+          <div class="bleed-word" style="font-size:calc(22px * var(--mv-text-md, 1));flex:none;"><?= Helpers::e($p['title']) ?></div>
           <div class="hd-slot" data-slot="footer_strip" data-surface="slate" style="flex:1;min-width:0;min-height:22px;container-type:inline-size;"></div>
         </div>
       </footer>

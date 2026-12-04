@@ -120,17 +120,37 @@
       });
     },
 
+    fitRow(bar) {
+      const chips = Array.from(bar.children);
+      if (chips.length < 2) return;
+      chips.forEach((c) => c.classList.remove('is-fit-dropped'));
+      const squeezed = (c) => c.scrollWidth > c.clientWidth + 1;
+      for (let k = chips.length - 1; k > 0 && chips.some((c) => !c.classList.contains('is-fit-dropped') && squeezed(c)); k--) {
+        chips[k].classList.add('is-fit-dropped');
+      }
+    },
+
     fitSlots() {
       document.querySelectorAll('.hd-slot').forEach((slot) => this.fitSlot(slot));
     },
 
     fitSlot(slot) {
-      // Hero news stage: flag short stages so CSS can trim the excerpt / photo
+      // Hero news stage: flag short stages so CSS can trim the title / excerpt, and drop
+      // the excerpt on any story whose text still doesn't fit (long titles, large text).
       slot.querySelectorAll('.w-news-stage').forEach((stage) => {
         const h = stage.offsetHeight;
         const room = h < 190 ? 'cramped' : (h < 300 ? 'tight' : 'roomy');
-        if (stage.dataset.room !== room) stage.dataset.room = room;
+        stage.querySelectorAll('.w-news-slide').forEach((slide) => {
+          if (slide.dataset.room !== room) slide.dataset.room = room;
+          const body = slide.querySelector('.w-news-stage-body');
+          if (room !== 'cramped' && body && body.scrollHeight > body.clientHeight + 1) {
+            slide.dataset.room = 'cramped';
+          }
+        });
       });
+      // Single-line strips (footer/header transit, markets): drop trailing chips that would
+      // otherwise be squeezed until their text is cut mid-word.
+      slot.querySelectorAll('.w-strip-bar:not(.w-ticker-wrap)').forEach((bar) => this.fitRow(bar));
       const items = slot.querySelectorAll(this.FIT_ITEM_SELECTOR);
       if (!items.length) return;
       const clipCache = new Map();
@@ -456,7 +476,7 @@
           <div class="w-wx-banner">
             <div class="w-wx-banner-left">
               <svg width="36" height="36" viewBox="0 0 44 44" fill="none" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;">${MyVyuDisplay.weatherSvgInner(cur.icon, stroke)}</svg>
-              <div class="w-wx-temp" style="font-size:clamp(30px,2.8vw,46px);">${temp}°</div>
+              <div class="w-wx-temp" style="font-size:calc(clamp(30px,2.8vw,46px) * var(--mv-text-lg, 1));">${temp}°</div>
               <div style="min-width:0; overflow:hidden;">
                 <div class="w-wx-cond">${esc(wx.city.toUpperCase())} · ${esc(cur.cond)}</div>
                 <div class="w-wx-meta">H ${hi}° · L ${lo}° · PRECIP ${cur.precip_prob}% · WIND ${esc(wind)}</div>
@@ -484,7 +504,7 @@
           <div class="w-wx-compact">
             <div class="w-wx-compact-inner">
               <svg width="36" height="36" viewBox="0 0 44 44" fill="none" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${MyVyuDisplay.weatherSvgInner(cur.icon, stroke)}</svg>
-              <div class="w-wx-temp" style="font-size:clamp(34px,3.1vw,52px);">${temp}°</div>
+              <div class="w-wx-temp" style="font-size:calc(clamp(34px,3.1vw,52px) * var(--mv-text-lg, 1));">${temp}°</div>
               <div>
                 <div class="w-wx-cond">${esc(wx.city.toUpperCase())}</div>
                 <div class="w-wx-meta">${esc(cur.cond)} · H ${hi}° L ${lo}°</div>
@@ -715,7 +735,7 @@
               <button type="button" class="w-hud-unit" data-hud-unit>°${u === 'F' ? 'F / °C' : 'C / °F'}</button>
               <div style="text-align:right;">
                 <div class="w-clk-kicker" data-clk-date>${esc(this.state.now.date_header)}</div>
-                <div class="w-clk-time" style="font-size:clamp(22px,2vw,34px);">
+                <div class="w-clk-time" style="font-size:calc(clamp(22px,2vw,34px) * var(--mv-text-lg, 1));">
                   <i class="pulse-dot"></i>
                   <span data-clk-hh>${esc(this.state.now.hh)}</span><span class="clock-colon">:</span><span data-clk-mm>${esc(this.state.now.mm)}</span>
                 </div>
@@ -735,7 +755,7 @@
             </div>
 
             <div>
-              <div style="font-size:9.5px;font-weight:700;letter-spacing:0.14em;color:var(--hd-ed-signal);margin-bottom:6px;">
+              <div style="font-size:calc(9.5px * var(--mv-text-sm, 1));font-weight:700;letter-spacing:0.14em;color:var(--hd-ed-signal);margin-bottom:6px;">
                 ● ${focusH ? 'HOURLY PREVIEW · ' + esc(focusH.label) : 'LIVE ATMOSPHERIC TELEMETRY · NOW'}
               </div>
               <div style="display:flex; align-items:flex-end; gap:16px;">
@@ -743,7 +763,7 @@
                 <div class="w-wx-callout">
                   <span class="w-wx-bracket"></span>
                   <div>
-                    <div class="w-wx-cond" style="font-size:clamp(12px,1.1vw,17px);">${esc(focusH ? focusH.cond : cur.cond)}</div>
+                    <div class="w-wx-cond" style="font-size:calc(clamp(12px,1.1vw,17px) * var(--mv-text-md, 1));">${esc(focusH ? focusH.cond : cur.cond)}</div>
                     <div class="w-wx-meta">FEELS LIKE ${feels}° · HIGH ${hi}° · LOW ${lo}°</div>
                   </div>
                 </div>
@@ -759,7 +779,7 @@
                   <path d="M 14 64 Q ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${qx.toFixed(1)} ${qy.toFixed(1)}" stroke="var(--hd-ed-cyan)" stroke-width="2.2"/>
                   <circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="5" fill="var(--hd-ed-signal)"/>
                 </svg>
-                <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:600;opacity:0.82;">
+                <div style="display:flex;justify-content:space-between;font-size:calc(9px * var(--mv-text-sm, 1));font-weight:600;opacity:0.82;">
                   <span>RISE ${esc(wx.solar?.sunrise || '--')}</span>
                   <span>SET ${esc(wx.solar?.sunset || '--')}</span>
                 </div>
@@ -778,7 +798,7 @@
                     <circle cx="45" cy="45" r="3.2" fill="#ffffff"/>
                   </g>
                 </svg>
-                <div style="font-size:9.5px;font-weight:600;letter-spacing:0.08em;">${esc(wDir)} · ${esc(wSpd)}</div>
+                <div style="font-size:calc(9.5px * var(--mv-text-sm, 1));font-weight:600;letter-spacing:0.08em;">${esc(wDir)} · ${esc(wSpd)}</div>
               </div>
             </div>
           </section>
@@ -1358,7 +1378,7 @@
                     ${arr.hasCountdown ? `
                       <span class="w-tr-row-primary">${cls === 'live' ? '<i class="w-dr-pulse"></i>' : ''}<strong>${esc(arr.primary)}</strong>${arr.unit ? `<small>${esc(arr.unit.toLowerCase())}</small>` : ''}</span>
                       ${arr.following.length ? `<span class="w-tr-row-sub">${esc(arr.following.join(' · '))}</span>` : ''}
-                    ` : `<span class="transit-eta" style="font-size:10px;">${esc(tr.frequency)}</span>`}
+                    ` : `<span class="transit-eta" style="font-size:calc(10px * var(--mv-text-sm, 1));">${esc(tr.frequency)}</span>`}
                   </div>
                 </div>
               `;
