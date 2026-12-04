@@ -33,6 +33,9 @@ $displayBase = $settings['display_base_url'] ?? '';
             <span class="badge badge-muted">DEFAULT <?= (int)$r['interval_seconds'] ?>S</span>
             <span class="badge badge-muted"><?= Helpers::e(strtoupper((string)$r['transition'])) ?></span>
             <span class="badge badge-muted"><?= ($r['transition_scope'] ?? 'page') === 'widgets' ? 'WIDGETS' : 'WHOLE PAGE' ?></span>
+            <?php if ((int)($r['content_scale'] ?? 100) > 100): ?>
+              <span class="badge badge-muted">SCALE <?= (int)$r['content_scale'] ?>%</span>
+            <?php endif; ?>
             <?php if (!$enabled): ?><span class="badge badge-alert">DISABLED</span><?php endif; ?>
           </div>
           <h2 class="page-name"><?= Helpers::e((string)$r['name']) ?></h2>

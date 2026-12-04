@@ -27,6 +27,7 @@
     mount(initialData) {
       this.state = initialData;
       this.renderAll();
+      this.watchFit();
 
       // Update clocks every 500ms
       setInterval(() => this.tickClocks(), 500);
@@ -87,6 +88,72 @@
         }
       });
       this.tickClocks();
+      this.scheduleFit();
+    },
+
+    /* ==================== OVERFLOW FIT ====================
+       Rows that would be sliced by the bottom edge of their panel are hidden whole
+       instead, so tight slots (small screens, Content Scale, long feeds) show fewer
+       complete items rather than a half-cut last row. The first row of each list and
+       the currently highlighted row always stay visible. */
+    FIT_ITEM_SELECTOR: [
+      '.w-ed-line', '.w-ag-row', '.ev-item', '.w-wire-item', '.w-news-rail-item',
+      '.w-todo-row', '.w-rem-row', '.w-day-card', '.w-mkt-row', '.w-mkt-card',
+      '.w-tr-row', '.w-tr-card', '.w-wclk-card', '.w-wclk-station',
+    ].join(','),
+
+    watchFit() {
+      const later = () => this.scheduleFit();
+      window.addEventListener('resize', later);
+      document.addEventListener('transitionend', later, true);
+      document.addEventListener('load', (e) => {
+        if (e.target && e.target.tagName === 'IMG') later();
+      }, true);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(later).catch(() => {});
+    },
+
+    scheduleFit() {
+      if (this._fitRaf) return;
+      this._fitRaf = requestAnimationFrame(() => {
+        this._fitRaf = 0;
+        this.fitSlots();
+      });
+    },
+
+    fitSlots() {
+      document.querySelectorAll('.hd-slot').forEach((slot) => this.fitSlot(slot));
+    },
+
+    fitSlot(slot) {
+      // Hero news stage: flag short stages so CSS can trim the excerpt / photo
+      slot.querySelectorAll('.w-news-stage').forEach((stage) => {
+        const h = stage.offsetHeight;
+        const room = h < 190 ? 'cramped' : (h < 300 ? 'tight' : 'roomy');
+        if (stage.dataset.room !== room) stage.dataset.room = room;
+      });
+      const items = slot.querySelectorAll(this.FIT_ITEM_SELECTOR);
+      if (!items.length) return;
+      const clipCache = new Map();
+      const clipBottomFor = (parent) => {
+        if (clipCache.has(parent)) return clipCache.get(parent);
+        let bottom = Infinity;
+        for (let el = parent; el; el = el.parentElement) {
+          const cs = getComputedStyle(el);
+          if (cs.overflowY !== 'visible') {
+            bottom = Math.min(bottom, el.getBoundingClientRect().bottom - (parseFloat(cs.borderBottomWidth) || 0));
+          }
+          if (el === slot) break;
+        }
+        clipCache.set(parent, bottom);
+        return bottom;
+      };
+      items.forEach((item) => {
+        const parent = item.parentElement;
+        if (!parent) return;
+        const isLead = parent.firstElementChild === item || item.classList.contains('active');
+        const clipped = !isLead && item.getBoundingClientRect().bottom > clipBottomFor(parent) + 1;
+        item.classList.toggle('is-fit-clipped', clipped);
+      });
     },
 
     renderSlot(el, slotObj, theme) {
@@ -1681,19 +1748,22 @@
     advanceCycles() {
       document.querySelectorAll('[data-cycle-group]').forEach((grp) => {
         const children = Array.from(grp.children);
-        if (children.length < 2) return;
-        const active = this.cycleTickIdx % children.length;
-        children.forEach((c, i) => {
-          c.classList.toggle('active', i === active);
-          c.classList.toggle('focus', i === active);
+        // Only cycle through rows that are actually on screen (see OVERFLOW FIT)
+        const pool = children.filter((c) => !c.classList.contains('is-fit-clipped'));
+        if (pool.length < 2) return;
+        const activeEl = pool[this.cycleTickIdx % pool.length];
+        children.forEach((c) => {
+          c.classList.toggle('active', c === activeEl);
+          c.classList.toggle('focus', c === activeEl);
         });
         const kind = grp.getAttribute('data-cycle-group');
         if (kind === 'days') {
-          this.syncWeatherMood(children[active]);
+          this.syncWeatherMood(activeEl);
         } else if (kind === 'news_hero') {
-          this.syncNewsStage(children[active]);
+          this.syncNewsStage(activeEl);
         }
       });
+      this.scheduleFit();
     },
   };
 

@@ -384,7 +384,10 @@
     }));
 
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // When the rotation player enlarges this page (Content Scale), render the canvas
+      // at the enlarged resolution so ambient particles stay crisp.
+      const contentScale = Math.max(1, (Number(document.body?.dataset.contentScale) || 100) / 100);
+      dpr = Math.min((window.devicePixelRatio || 1) * contentScale, 3);
       const rect = canvas.getBoundingClientRect();
       w = Math.max(1, rect.width);
       h = Math.max(1, rect.height);

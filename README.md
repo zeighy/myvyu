@@ -33,7 +33,7 @@ Customize key theme colors via 8 curated presets or individual hex pickers, choo
 - **8 Architectural 16:9 Layouts**: Asymmetric Night Slate + Matte Paper splits (`L01`–`L03` plus mirrored left-rail variants `L01L`–`L03L`), 50/50 Dual Horizon (`L04`), and Tri-Column Wall (`L05`) — with automatic slot adaptation and dark/light substrate contrast.
 - **13 Reusable, Self-Contained Widgets**: Configure a widget once, clone it for different feeds/locations, and slot it onto any number of pages. External feeds are cached per widget in SQLite (`widget_cache`) with stale-while-error fallback.
 - **Zero-OAuth Live Integrations**: Pull live data without complex OAuth apps — Open-Meteo weather, `.ics`/`webcal://` & Basic-Auth CalDAV calendars, RSS/Atom news with high-res photography, multi-agency transit feeds, Yahoo Finance & CoinGecko quotes, Wikimedia POTD, and external task providers (Todoist, Home Assistant, Vikunja, CalDAV VTODO) plus mobile-friendly shareable CRUD task lists (`/list/<token>`).
-- **Screen Rotation Playlists (`/r/<token>`)**: Cycle through ordered display pages with per-slide dwell times, 6 zero-overshoot transitions (`crossfade`, `slide`, `rise`, `wipe`, `zoom`, `cut`), and **Whole Page** or **Individual Widgets (Staggered)** transition scopes.
+- **Screen Rotation Playlists (`/r/<token>`)**: Cycle through ordered display pages with per-slide dwell times, 6 zero-overshoot transitions (`crossfade`, `slide`, `rise`, `wipe`, `zoom`, `cut`), **Whole Page** or **Individual Widgets (Staggered)** transition scopes, and a per-rotation **Content Scale** (100%–200%) that enlarges everything for small high-resolution wall panels.
 - **Theme, Ambient Background & Weather Atmosphere Studio**:
   - **8 Curated Presets + Custom Palette** (8 editable color tokens) globally or overridden per page.
   - **12 Ambient Canvas Effects + Custom Background URL (Iframe)**: Luminous Motes, Constellation Mesh, Flowing Aurora Curtains, Horizon Grid, Randomized Living Circuit Board, FTL Starfield Warp, Ocean Surface Dot Wave, Deep Ocean Rising Bubbles, Digital Telemetry Rain, Orbital Radar Sweep, Topographic Contours, Rising Embers, Horizon Ribbons Only, Static Off, or any embeddable webpage URL.
@@ -144,6 +144,7 @@ Open **Admin → Settings** (`:8081/settings`) to:
   chromium --kiosk --noerrdialogs --disable-infobars "http://<host>:8080/r/<rotation-token>"
   ```
 - Display URLs and rotation URLs use unguessable 32-character random tokens that can be rotated at any time from Admin without recreating your page or widgets.
+- **Small high-resolution screens** (e.g. a 1080p panel at 15–17"): leave the kiosk browser at 100% zoom and set **Content Scale** on the rotation (Admin → Rotations → Edit, 115%–200%). Each slide is laid out on a smaller virtual canvas and enlarged to fill the screen, so text and widgets become readable from across the room while layouts stay intact — lists show fewer, complete rows instead of overlapping or running off screen. For a single page, create a one-slide rotation.
 
 ---
 

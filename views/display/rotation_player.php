@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use MyVyu\AppearanceRegistry;
 use MyVyu\Helpers;
+use MyVyu\Repositories\RotationRepository;
 
 $appearance = AppearanceRegistry::get();
 
@@ -17,6 +18,7 @@ foreach ($rotation['slides'] as $s) {
 }
 $transition = (string)($rotation['transition'] ?? 'crossfade');
 $transitionScope = (string)($rotation['transition_scope'] ?? 'page');
+$contentScale = RotationRepository::sanitizeContentScale($rotation['content_scale'] ?? 100);
 
 $rotJson = Helpers::jsonForHtml([
     'token' => (string)$rotation['slug_token'],
@@ -24,6 +26,7 @@ $rotJson = Helpers::jsonForHtml([
     'interval' => (int)$rotation['interval_seconds'],
     'transition' => $transition,
     'transition_scope' => $transitionScope,
+    'content_scale' => $contentScale,
     'show_indicator' => (int)$rotation['show_indicator'] === 1,
     'slides' => $slides,
 ]);
@@ -48,6 +51,7 @@ $rotJson = Helpers::jsonForHtml([
     }
 
     .rot-stage {
+      --rot-scale: 1;
       position: relative;
       width: 100%;
       height: 100%;
@@ -55,11 +59,17 @@ $rotJson = Helpers::jsonForHtml([
       background: var(--aw-slate-deep, #0F1F2B);
     }
 
+    /* Content Scale: each slide is laid out on a virtual canvas of (stage / scale)
+       CSS px, then enlarged by the scale so it exactly fills the stage. The frame is
+       centred before scaling so transition transforms (zoom, slide) keep their origin. */
     .rot-frame {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      left: calc(50% - 50% / var(--rot-scale));
+      top: calc(50% - 50% / var(--rot-scale));
+      width: calc(100% / var(--rot-scale));
+      height: calc(100% / var(--rot-scale));
+      scale: var(--rot-scale);
+      transform-origin: 50% 50%;
       border: none;
       opacity: 0;
       pointer-events: none;
@@ -252,7 +262,8 @@ $rotJson = Helpers::jsonForHtml([
   <div class="rot-stage" id="rot-stage"
        data-transition="<?= Helpers::e($transition) ?>"
        data-scope="<?= Helpers::e($transitionScope) ?>"
-       data-dir="1">
+       data-dir="1"
+       style="--rot-scale: <?= number_format($contentScale / 100, 2, '.', '') ?>;">
     <iframe class="rot-frame is-active" id="frame-a" title="Display Slide A"></iframe>
     <iframe class="rot-frame" id="frame-b" title="Display Slide B"></iframe>
   </div>
@@ -303,18 +314,30 @@ $rotJson = Helpers::jsonForHtml([
         return config.transition_scope === 'widgets' ? 'widgets' : 'page';
       }
 
+      function getContentScale() {
+        const pct = Number(config.content_scale) || 100;
+        return Math.min(200, Math.max(100, pct));
+      }
+
       function syncStageAttrs(dir) {
         stage.setAttribute('data-transition', getTransition());
         stage.setAttribute('data-scope', getScope());
         stage.setAttribute('data-dir', dir < 0 ? '-1' : '1');
+        stage.style.setProperty('--rot-scale', (getContentScale() / 100).toFixed(2));
       }
 
       function buildSlideUrl(slide, scope, anim, dir) {
-        const sep = slide.url.includes('?') ? '&' : '?';
-        if (scope === 'widgets' && anim !== 'cut') {
-          return `${slide.url}${sep}rot_scope=widgets&rot_anim=${encodeURIComponent(anim)}&rot_dir=${dir < 0 ? -1 : 1}`;
+        const params = [];
+        const scalePct = getContentScale();
+        if (scalePct !== 100) {
+          params.push(`content_scale=${scalePct}`);
         }
-        return slide.url;
+        if (scope === 'widgets' && anim !== 'cut') {
+          params.push(`rot_scope=widgets&rot_anim=${encodeURIComponent(anim)}&rot_dir=${dir < 0 ? -1 : 1}`);
+        }
+        if (!params.length) return slide.url;
+        const sep = slide.url.includes('?') ? '&' : '?';
+        return `${slide.url}${sep}${params.join('&')}`;
       }
 
       function clearFrameClasses(frame) {
