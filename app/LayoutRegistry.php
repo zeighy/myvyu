@@ -5,7 +5,9 @@ namespace MyVyu;
 
 /**
  * Defines all preconfigured Huddashi Architectural Layouts and their typed slots.
- * Includes mirrored Left variants for L01–L03 (L01L, L02L, L03L) for rotation variety.
+ * Includes mirrored Left variants for L01–L03 (L01L, L02L, L03L) for rotation variety,
+ * plus portrait (9:16) layouts P01–P03 for vertically mounted displays.
+ * Each layout declares its intended screen orientation.
  */
 final class LayoutRegistry
 {
@@ -15,6 +17,7 @@ final class LayoutRegistry
             'fusion_briefing' => [
                 'id' => 'fusion_briefing',
                 'code' => 'L01',
+                'orientation' => 'landscape',
                 'label' => 'Asymmetric Fusion (Right Rail)',
                 'description' => '64/36 split: dual top horizon + left hero stage, full-height matte paper editorial column on the right, optional footer strip.',
                 'slots' => [
@@ -28,6 +31,7 @@ final class LayoutRegistry
             'fusion_briefing_left' => [
                 'id' => 'fusion_briefing_left',
                 'code' => 'L01L',
+                'orientation' => 'landscape',
                 'label' => 'Asymmetric Fusion (Left Rail)',
                 'description' => '36/64 mirrored split: full-height matte paper editorial column on the left, dual top horizon + right hero stage, optional footer strip.',
                 'slots' => [
@@ -41,6 +45,7 @@ final class LayoutRegistry
             'fusion_split' => [
                 'id' => 'fusion_split',
                 'code' => 'L02',
+                'orientation' => 'landscape',
                 'label' => 'Asymmetric Split (Right Panels)',
                 'description' => '62/38 split: dual top horizon + left hero stage, matte paper upper-right panel and dark slate lower-right rail.',
                 'slots' => [
@@ -55,6 +60,7 @@ final class LayoutRegistry
             'fusion_split_left' => [
                 'id' => 'fusion_split_left',
                 'code' => 'L02L',
+                'orientation' => 'landscape',
                 'label' => 'Asymmetric Split (Left Panels)',
                 'description' => '38/62 mirrored split: matte paper upper-left panel + dark slate lower-left rail, paired with dual top horizon and right hero stage.',
                 'slots' => [
@@ -69,6 +75,7 @@ final class LayoutRegistry
             'hud_showcase' => [
                 'id' => 'hud_showcase',
                 'code' => 'L03',
+                'orientation' => 'landscape',
                 'label' => 'HUD Showcase (Right Panels)',
                 'description' => '65/35 showcase with full-height Night-AR hero stage on the left, matte paper brief & dark slate rail on the right.',
                 'slots' => [
@@ -80,6 +87,7 @@ final class LayoutRegistry
             'hud_showcase_left' => [
                 'id' => 'hud_showcase_left',
                 'code' => 'L03L',
+                'orientation' => 'landscape',
                 'label' => 'HUD Showcase (Left Panels)',
                 'description' => '35/65 mirrored showcase: matte paper brief & dark slate rail on the left, full-height Night-AR hero stage on the right.',
                 'slots' => [
@@ -91,6 +99,7 @@ final class LayoutRegistry
             'dual_horizon' => [
                 'id' => 'dual_horizon',
                 'code' => 'L04',
+                'orientation' => 'landscape',
                 'label' => 'Dual Horizon (50/50 Split)',
                 'description' => 'Full-width top horizon banner above balanced 50/50 Night Slate and Matte Paper vertical columns.',
                 'slots' => [
@@ -103,6 +112,7 @@ final class LayoutRegistry
             'tri_column' => [
                 'id' => 'tri_column',
                 'code' => 'L05',
+                'orientation' => 'landscape',
                 'label' => 'Tri-Column Wall',
                 'description' => 'Full-width top horizon banner over three equal architectural columns (two slate + one matte paper editorial rail).',
                 'slots' => [
@@ -113,6 +123,49 @@ final class LayoutRegistry
                     'footer_strip' => ['label' => 'Footer Ticker Strip',   'size' => 'strip',  'surface' => 'slate', 'required' => false],
                 ],
             ],
+
+            // ---- Portrait (9:16) layouts for vertically mounted displays ----
+            'portrait_briefing' => [
+                'id' => 'portrait_briefing',
+                'code' => 'P01',
+                'orientation' => 'portrait',
+                'label' => 'Stacked Briefing',
+                'description' => '9:16 stack: dual top horizon, slate hero stage, full-width matte paper editorial panel below, optional footer strip.',
+                'slots' => [
+                    'header_left'  => ['label' => 'Top-Left Horizon',          'size' => 'wide',  'surface' => 'slate', 'required' => false],
+                    'header_right' => ['label' => 'Top-Right Horizon',         'size' => 'wide',  'surface' => 'slate', 'required' => false],
+                    'main_stage'   => ['label' => 'Main Stage',                'size' => 'hero',  'surface' => 'slate', 'required' => true],
+                    'lower_rail'   => ['label' => 'Lower Editorial Panel',     'size' => 'tall',  'surface' => 'paper', 'required' => true],
+                    'footer_strip' => ['label' => 'Footer Ticker Strip',       'size' => 'strip', 'surface' => 'slate', 'required' => false],
+                ],
+            ],
+            'portrait_split' => [
+                'id' => 'portrait_split',
+                'code' => 'P02',
+                'orientation' => 'portrait',
+                'label' => 'Twin Panel Split',
+                'description' => '9:16 stack: full-width top banner, slate hero stage, then side-by-side matte paper and dark slate panels, optional footer strip.',
+                'slots' => [
+                    'top_bar'      => ['label' => 'Top Full-Width Banner',     'size' => 'banner', 'surface' => 'slate',      'required' => false],
+                    'main_stage'   => ['label' => 'Main Stage',                'size' => 'hero',   'surface' => 'slate',      'required' => true],
+                    'lower_left'   => ['label' => 'Lower-Left Panel (Paper)',  'size' => 'panel',  'surface' => 'paper',      'required' => true],
+                    'lower_right'  => ['label' => 'Lower-Right Rail (Slate)',  'size' => 'panel',  'surface' => 'dark-slate', 'required' => true],
+                    'footer_strip' => ['label' => 'Footer Ticker Strip',       'size' => 'strip',  'surface' => 'slate',      'required' => false],
+                ],
+            ],
+            'portrait_showcase' => [
+                'id' => 'portrait_showcase',
+                'code' => 'P03',
+                'orientation' => 'portrait',
+                'label' => 'Tall HUD Showcase',
+                'description' => '9:16 showcase: tall Night-AR stage across the top, matte paper brief and dark slate rail side by side below, optional footer strip.',
+                'slots' => [
+                    'stage_main'   => ['label' => 'Top HUD Stage',             'size' => 'full_stage', 'surface' => 'slate',      'required' => true],
+                    'lower_left'   => ['label' => 'Lower-Left Brief (Paper)',  'size' => 'panel',      'surface' => 'paper',      'required' => false],
+                    'lower_right'  => ['label' => 'Lower-Right Rail (Slate)',  'size' => 'panel',      'surface' => 'dark-slate', 'required' => false],
+                    'footer_strip' => ['label' => 'Footer Ticker Strip',       'size' => 'strip',      'surface' => 'slate',      'required' => false],
+                ],
+            ],
         ];
     }
 
@@ -120,5 +173,29 @@ final class LayoutRegistry
     {
         $all = self::all();
         return $all[$layoutId] ?? $all['fusion_briefing'];
+    }
+
+    /** Intended screen orientation of a layout: 'landscape' (16:9) or 'portrait' (9:16). */
+    public static function orientation(string $layoutId): string
+    {
+        return (self::get($layoutId)['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : 'landscape';
+    }
+
+    public static function orientationLabel(string $orientation): string
+    {
+        return $orientation === 'portrait' ? 'Portrait' : 'Landscape';
+    }
+
+    /**
+     * Distinct orientations used by a set of layout ids, in first-seen order.
+     * More than one entry means the set mixes landscape and portrait layouts.
+     */
+    public static function orientationsOf(array $layoutIds): array
+    {
+        $seen = [];
+        foreach ($layoutIds as $lid) {
+            $seen[self::orientation((string)$lid)] = true;
+        }
+        return array_keys($seen);
     }
 }

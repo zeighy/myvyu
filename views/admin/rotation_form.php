@@ -10,6 +10,40 @@ $slides = $rotation['slides'] ?? [];
 if (empty($slides) && !empty($allPages)) {
     $slides = [['page_id' => (int)$allPages[0]['id'], 'duration_seconds' => 0]];
 }
+
+// Intended screen orientation of every page, from its layout
+$pageOrientation = [];
+foreach ($allPages as $p) {
+    $pageOrientation[(int)$p['id']] = LayoutRegistry::orientation((string)$p['layout_id']);
+}
+$slideOrientations = [];
+foreach ($slides as $sl) {
+    $slideOrientations[] = $pageOrientation[(int)$sl['page_id']] ?? 'landscape';
+}
+$isMixedOrientation = count(array_unique($slideOrientations)) > 1;
+
+$pageOptions = static function (int $selectedId) use ($allPages, $pageOrientation): string {
+    $html = '';
+    foreach ($allPages as $p) {
+        $lay = LayoutRegistry::get((string)$p['layout_id']);
+        $orient = $pageOrientation[(int)$p['id']];
+        $html .= sprintf(
+            '<option value="%d" data-orientation="%s"%s>%s</option>',
+            (int)$p['id'],
+            Helpers::e($orient),
+            (int)$p['id'] === $selectedId ? ' selected' : '',
+            Helpers::e($p['title'] . '  [' . $lay['code'] . ' · ' . LayoutRegistry::orientationLabel($orient) . ' · ' . $lay['label'] . ']')
+        );
+    }
+    return $html;
+};
+$orientChip = static function (string $orient): string {
+    return sprintf(
+        '<span class="badge %s slide-orient" data-slide-orient>%s</span>',
+        $orient === 'portrait' ? 'badge-violet' : 'badge-cyan',
+        Helpers::e(LayoutRegistry::orientationLabel($orient))
+    );
+};
 ?>
 
 <div class="sec-head">
@@ -93,20 +127,21 @@ if (empty($slides) && !empty($allPages)) {
       Shared widgets across slides read directly from their per-widget SQLite cache — zero redundant API requests during rotation. Set Duration to <code>0</code> to use the playlist default interval.
     </p>
 
+    <div class="orientation-notice" id="rotation-orientation-notice" role="status" aria-live="polite"<?= $isMixedOrientation ? '' : ' hidden' ?>>
+      <span class="on-icon" aria-hidden="true">!</span>
+      <span><strong>Mixed screen orientations.</strong> This playlist has both landscape and portrait pages. Each page is designed for its own orientation, so pages that don't match the display's orientation may not render correctly. You can still save it as is.</span>
+    </div>
+
     <div id="rotation-slide-rows">
       <?php foreach ($slides as $sl): ?>
         <div class="slide-edit-row">
           <div class="field">
             <label>Display Page</label>
-            <select name="slide_page_id[]">
-              <?php foreach ($allPages as $p): ?>
-                <?php $lay = LayoutRegistry::get((string)$p['layout_id']); ?>
-                <option value="<?= (int)$p['id'] ?>" <?= (int)$p['id'] === (int)$sl['page_id'] ? 'selected' : '' ?>>
-                  <?= Helpers::e($p['title'] . '  [' . $lay['code'] . ' · ' . $lay['label'] . ']') ?>
-                </option>
-              <?php endforeach; ?>
+            <select name="slide_page_id[]" data-slide-page>
+              <?= $pageOptions((int)$sl['page_id']) ?>
             </select>
           </div>
+          <?= $orientChip($pageOrientation[(int)$sl['page_id']] ?? 'landscape') ?>
           <div class="field">
             <label>Dwell (s, 0=Default)</label>
             <input type="number" name="slide_duration[]" min="0" max="3600" value="<?= (int)($sl['duration_seconds'] ?? 0) ?>" />
@@ -127,13 +162,11 @@ if (empty($slides) && !empty($allPages)) {
   <div class="slide-edit-row">
     <div class="field">
       <label>Display Page</label>
-      <select name="slide_page_id[]">
-        <?php foreach ($allPages as $p): ?>
-          <?php $lay = LayoutRegistry::get((string)$p['layout_id']); ?>
-          <option value="<?= (int)$p['id'] ?>"><?= Helpers::e($p['title'] . '  [' . $lay['code'] . ' · ' . $lay['label'] . ']') ?></option>
-        <?php endforeach; ?>
+      <select name="slide_page_id[]" data-slide-page>
+        <?= $pageOptions(!empty($allPages) ? (int)$allPages[0]['id'] : 0) ?>
       </select>
     </div>
+    <?= $orientChip(!empty($allPages) ? ($pageOrientation[(int)$allPages[0]['id']] ?? 'landscape') : 'landscape') ?>
     <div class="field">
       <label>Dwell (s, 0=Default)</label>
       <input type="number" name="slide_duration[]" min="0" max="3600" value="0" />

@@ -2,7 +2,7 @@
 
 **An ambient wall-display & information dashboard platform built with PHP 8.5, SQLite, and vanilla JavaScript — styled after the [Huddashi Design System](https://github.com/zeighy/huddashi-design).**
 
-Designed for wall-mounted monitors, tablets, kitchen displays, and Raspberry Pi kiosks, `myvyu` pairs calm, zero-scroll 16:9 architectural layouts with reusable cached widgets, choreographed screen rotations, live weather-reactive skies, and global or per-page theme customization — all in a single lightweight Docker container with zero build tools or external database required.
+Designed for wall-mounted monitors, tablets, kitchen displays, and Raspberry Pi kiosks, `myvyu` pairs calm, zero-scroll 16:9 and 9:16 architectural layouts with reusable cached widgets, choreographed screen rotations, live weather-reactive skies, and global or per-page theme customization — all in a single lightweight Docker container with zero build tools or external database required.
 
 ![myvyu Ambient Display Overview](docs/screenshots/display-overview.png)
 
@@ -31,6 +31,7 @@ Customize key theme colors via 8 curated presets or individual hex pickers, choo
 
 - **Dual-Port Isolation**: Strict Nginx separation between the public/kiosk **Display Port (`:8080`)** and the internal **Admin Console (`:8081`)**. Visiting `/` on `:8080` shows a neutral standby screen with zero links to Admin.
 - **8 Architectural 16:9 Layouts**: Asymmetric Night Slate + Matte Paper splits (`L01`–`L03` plus mirrored left-rail variants `L01L`–`L03L`), 50/50 Dual Horizon (`L04`), and Tri-Column Wall (`L05`) — with automatic slot adaptation and dark/light substrate contrast.
+- **3 Portrait 9:16 Layouts** for vertically mounted screens: Stacked Briefing (`P01`), Twin Panel Split (`P02`), and Tall HUD Showcase (`P03`). Rotation playlists show a reminder (without blocking the save) when they mix landscape and portrait pages.
 - **13 Reusable, Self-Contained Widgets**: Configure a widget once, clone it for different feeds/locations, and slot it onto any number of pages. External feeds are cached per widget in SQLite (`widget_cache`) with stale-while-error fallback.
 - **Zero-OAuth Live Integrations**: Pull live data without complex OAuth apps — Open-Meteo weather, `.ics`/`webcal://` & Basic-Auth CalDAV calendars, RSS/Atom news with high-res photography, multi-agency transit feeds, Yahoo Finance & CoinGecko quotes, Wikimedia POTD, and external task providers (Todoist, Home Assistant, Vikunja, CalDAV VTODO) plus mobile-friendly shareable CRUD task lists (`/list/<token>`).
 - **Screen Rotation Playlists (`/r/<token>`)**: Cycle through ordered display pages with per-slide dwell times, 6 zero-overshoot transitions (`crossfade`, `slide`, `rise`, `wipe`, `zoom`, `cut`), **Whole Page** or **Individual Widgets (Staggered)** transition scopes, and per-rotation **Content Scale** and **Text Size** settings that enlarge layouts and typography for small high-resolution wall panels.
@@ -91,7 +92,7 @@ Set these in `.env` or directly in `docker-compose.yml`:
 
 ## Layouts & Widgets Reference
 
-### Architectural Layouts (`L01`–`L05`)
+### Architectural Layouts (`L01`–`L05`, `P01`–`P03`)
 
 | Code | Layout ID | Composition |
 | --- | --- | --- |
@@ -100,6 +101,11 @@ Set these in `.env` or directly in `docker-compose.yml`:
 | `L03` / `L03L` | `hud_showcase` / `_left` | 65/35 full-height hero stage (supports Full Atmospheric Weather HUD) + stacked side panels |
 | `L04` | `dual_horizon` | Full-width top banner over balanced 50/50 Slate and Matte Paper columns + footer strip |
 | `L05` | `tri_column` | Full-width top banner over three equal architectural columns + footer strip |
+| `P01` | `portrait_briefing` | **Portrait 9:16.** Dual top horizon, Night Slate hero stage, full-width Matte Paper editorial panel below + footer strip |
+| `P02` | `portrait_split` | **Portrait 9:16.** Full-width top banner, hero stage, side-by-side Matte Paper & dark slate panels + footer strip |
+| `P03` | `portrait_showcase` | **Portrait 9:16.** Tall top stage (supports Full Atmospheric Weather HUD), side-by-side brief & rail below + footer strip |
+
+Portrait layouts are meant for screens turned on their side: set the display (or kiosk OS) to portrait so the browser viewport is taller than it is wide. Text and spacing come out the same physical size as a landscape page on the same panel, and the Content Scale / Text Size rotation settings work the same way. A rotation can mix landscape and portrait pages, but each page only looks right on a screen in its own orientation, so the rotation editor shows a reminder while a playlist mixes them, the page editor shows one when a layout change would mix a playlist the page belongs to, and the rotations list marks such playlists **Mixed Orientation**. None of these block saving.
 
 Every layout also supports both **Night Slate + Matte Paper** and **Daylight Glass** substrate themes, plus selectable screen tactility (`Subpixel Grid`, `Scanlines`, or `Clean`).
 
@@ -168,7 +174,7 @@ myvyu/
 │   ├── AppearanceRegistry.php      # Global & per-page theme presets, colors, blur & motion config
 │   ├── Database.php                # SQLite schema initialization, migrations & initial seed
 │   ├── Helpers.php                 # Token generation, HTML-safe JSON, SSRF checks, CSRF & sessions
-│   ├── LayoutRegistry.php          # 8 architectural 16:9 layout definitions & slot specs
+│   ├── LayoutRegistry.php          # 16:9 landscape & 9:16 portrait layout definitions & slot specs
 │   ├── WidgetRegistry.php          # 13 widget definitions, slot compatibility & adaptive modes
 │   ├── Repositories/               # Page, Widget & Rotation SQLite repositories
 │   └── Services/                   # Weather, Calendar/CalDAV, News, Transit, Markets, TaskSync, HTTP cache

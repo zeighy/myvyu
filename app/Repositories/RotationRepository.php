@@ -5,6 +5,7 @@ namespace MyVyu\Repositories;
 
 use MyVyu\Database;
 use MyVyu\Helpers;
+use MyVyu\LayoutRegistry;
 use PDO;
 
 final class RotationRepository
@@ -89,6 +90,32 @@ final class RotationRepository
             $r['slides'] = self::slidesForRotation((int)$r['id']);
         }
         return $rows;
+    }
+
+    /**
+     * Rotations that include a page, with the orientations of the playlist's other pages.
+     * Lets the page editor warn when a layout change would mix orientations in a playlist.
+     *
+     * @return list<array{name: string, others: list<string>}>
+     */
+    public static function orientationContextForPage(int $pageId): array
+    {
+        $out = [];
+        foreach (self::all() as $r) {
+            $isMember = false;
+            $otherLayouts = [];
+            foreach ($r['slides'] as $s) {
+                if ((int)$s['page_id'] === $pageId) {
+                    $isMember = true;
+                } else {
+                    $otherLayouts[] = (string)$s['layout_id'];
+                }
+            }
+            if ($isMember && $otherLayouts) {
+                $out[] = ['name' => (string)$r['name'], 'others' => LayoutRegistry::orientationsOf($otherLayouts)];
+            }
+        }
+        return $out;
     }
 
     public static function findById(int $id): ?array

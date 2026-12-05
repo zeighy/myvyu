@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use MyVyu\Helpers;
+use MyVyu\LayoutRegistry;
 
 $displayBase = $settings['display_base_url'] ?? '';
 ?>
@@ -24,6 +25,7 @@ $displayBase = $settings['display_base_url'] ?? '';
       <?php
         $url = Helpers::rotationUrlForToken((string)$r['slug_token'], $displayBase);
         $enabled = (int)$r['enabled'] === 1;
+        $orients = LayoutRegistry::orientationsOf(array_map(static fn(array $s): string => (string)$s['layout_id'], $r['slides']));
         $slideNames = array_map(static fn(array $s): string => $s['title'] . ' (' . ((int)$s['duration_seconds'] > 0 ? $s['duration_seconds'] : (int)$r['interval_seconds']) . 's)', $r['slides']);
       ?>
       <article class="page-row type-personal_dashboard <?= $enabled ? '' : 'disabled' ?>">
@@ -38,6 +40,11 @@ $displayBase = $settings['display_base_url'] ?? '';
             <?php endif; ?>
             <?php if ((int)($r['text_scale'] ?? 100) > 100): ?>
               <span class="badge badge-muted">TEXT <?= (int)$r['text_scale'] ?>%</span>
+            <?php endif; ?>
+            <?php if (count($orients) > 1): ?>
+              <span class="badge badge-amber" title="This playlist has both landscape and portrait pages. Pages that don't match the display's orientation may not render correctly.">MIXED ORIENTATION</span>
+            <?php elseif ($orients === ['portrait']): ?>
+              <span class="badge badge-violet">PORTRAIT</span>
             <?php endif; ?>
             <?php if (!$enabled): ?><span class="badge badge-alert">DISABLED</span><?php endif; ?>
           </div>

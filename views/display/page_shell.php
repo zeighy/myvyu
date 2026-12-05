@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 use MyVyu\AppearanceRegistry;
 use MyVyu\Helpers;
+use MyVyu\LayoutRegistry;
 use MyVyu\Repositories\RotationRepository;
 
 $p = $data['page'];
 $appearance = $data['appearance'] ?? AppearanceRegistry::get();
 $motion = $appearance['motion'] ?? [];
 $layoutId = $p['layout_id'];
+$orientation = LayoutRegistry::orientation((string)$layoutId);
 $theme = $p['theme'] === 'daylight-glass' ? 'daylight-glass' : 'night-slate';
 $texture = ($p['texture'] ?? 'subpixel') === 'clean' ? 'off' : (string)$p['texture'];
 $rotScope = ($_GET['rot_scope'] ?? '') === 'widgets' ? 'widgets' : 'page';
@@ -48,7 +50,7 @@ $bodyMotionAttrs = sprintf(
   <link rel="stylesheet" href="<?= Helpers::e(Helpers::asset('/assets/widgets.css')) ?>" />
   <style id="myvyu-appearance-vars"><?= AppearanceRegistry::cssVariablesBlock($appearance) ?></style>
 </head>
-<body data-layout="<?= Helpers::e($layoutId) ?>" data-content-scale="<?= (int)$contentScale ?>" data-text-scale="<?= (int)$textScale ?>" data-theme="<?= Helpers::e($theme) ?>" data-texture="<?= Helpers::e($texture) ?>"<?= $bodyMotionAttrs ?><?= $preEnter ? ' data-rot-stage="pre-enter" data-rot-anim="' . Helpers::e($rotAnim) . '" data-rot-dir="' . Helpers::e($rotDir) . '"' : '' ?>>
+<body data-layout="<?= Helpers::e($layoutId) ?>" data-orientation="<?= Helpers::e($orientation) ?>" data-content-scale="<?= (int)$contentScale ?>" data-text-scale="<?= (int)$textScale ?>" data-theme="<?= Helpers::e($theme) ?>" data-texture="<?= Helpers::e($texture) ?>"<?= $bodyMotionAttrs ?><?= $preEnter ? ' data-rot-stage="pre-enter" data-rot-anim="' . Helpers::e($rotAnim) . '" data-rot-dir="' . Helpers::e($rotDir) . '"' : '' ?>>
 <?php
   $effMood = (!empty($motion['weather_override']) && $motion['weather_override'] !== 'auto') ? (string)$motion['weather_override'] : (string)$p['mood'];
   $customBgActive = (($motion['bg_effect'] ?? '') === 'custom_url') && !empty($motion['custom_bg_url']);
@@ -176,6 +178,51 @@ $bodyMotionAttrs = sprintf(
           <div class="bleed-word" style="font-size:calc(22px * var(--mv-text-md, 1));flex:none;"><?= Helpers::e($p['title']) ?></div>
           <div class="hd-slot" data-slot="footer_strip" data-surface="slate" style="flex:1;min-width:0;min-height:22px;container-type:inline-size;"></div>
         </div>
+      </footer>
+
+    <?php elseif ($layoutId === 'portrait_briefing'): ?>
+      <header class="layout-zone zone-header-pair">
+        <div class="hd-slot" data-slot="header_left" data-surface="slate"></div>
+        <div class="hd-slot" data-slot="header_right" data-surface="slate"></div>
+      </header>
+      <section class="layout-zone zone-portrait-stage">
+        <div class="hd-slot" data-slot="main_stage" data-surface="slate"></div>
+      </section>
+      <aside class="layout-zone zone-portrait-lower">
+        <div class="hd-slot" data-slot="lower_rail" data-surface="paper"></div>
+      </aside>
+      <footer class="layout-zone zone-footer">
+        <div class="bleed-word"><?= Helpers::e($p['title']) ?></div>
+        <div class="hd-slot" data-slot="footer_strip" data-surface="slate"></div>
+      </footer>
+
+    <?php elseif ($layoutId === 'portrait_split'): ?>
+      <header class="layout-zone zone-banner">
+        <div class="hd-slot" data-slot="top_bar" data-surface="slate"></div>
+      </header>
+      <section class="layout-zone zone-portrait-stage">
+        <div class="hd-slot" data-slot="main_stage" data-surface="slate"></div>
+      </section>
+      <aside class="layout-zone zone-portrait-lower is-pair">
+        <div class="hd-slot" data-slot="lower_left" data-surface="paper"></div>
+        <div class="hd-slot" data-slot="lower_right" data-surface="dark-slate"></div>
+      </aside>
+      <footer class="layout-zone zone-footer">
+        <div class="bleed-word"><?= Helpers::e($p['title']) ?></div>
+        <div class="hd-slot" data-slot="footer_strip" data-surface="slate"></div>
+      </footer>
+
+    <?php elseif ($layoutId === 'portrait_showcase'): ?>
+      <section class="layout-zone zone-stage zone-portrait-stage">
+        <div class="hd-slot" data-slot="stage_main" data-surface="slate"></div>
+      </section>
+      <aside class="layout-zone zone-portrait-lower is-pair">
+        <div class="hd-slot" data-slot="lower_left" data-surface="paper"></div>
+        <div class="hd-slot" data-slot="lower_right" data-surface="dark-slate"></div>
+      </aside>
+      <footer class="layout-zone zone-footer">
+        <div class="bleed-word"><?= Helpers::e($p['title']) ?></div>
+        <div class="hd-slot" data-slot="footer_strip" data-surface="slate"></div>
       </footer>
     <?php endif; ?>
   </div>
