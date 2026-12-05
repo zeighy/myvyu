@@ -38,6 +38,13 @@ foreach (($page['slots'] ?? []) as $slotKey => $slotVal) {
         'slot_config' => is_array($slotVal['slot_config'] ?? null) ? $slotVal['slot_config'] : [],
     ];
 }
+// Playlists this page belongs to whose other pages use a different orientation
+$curOrient = LayoutRegistry::orientation((string)($page['layout_id'] ?? 'fusion_briefing'));
+$mixedRotations = array_values(array_map(
+    static fn(array $rc): string => $rc['name'],
+    array_filter($rotationContext ?? [], static fn(array $rc): bool => (bool)array_diff($rc['others'], [$curOrient]))
+));
+
 $builderJson = Helpers::jsonForHtml([
     'layouts' => $allLayouts,
     'widgets' => array_map(static fn(array $w): array => [
@@ -47,6 +54,7 @@ $builderJson = Helpers::jsonForHtml([
     ], $allWidgets),
     'widgetMeta' => WidgetRegistry::all(),
     'existingSlots' => $safeExistingSlots,
+    'rotationContext' => $rotationContext ?? [],
 ]);
 ?>
 
@@ -67,8 +75,14 @@ $builderJson = Helpers::jsonForHtml([
   <!-- STEP 1: VISUAL LAYOUT PICKER -->
   <div class="form-card">
     <div class="sec-kicker" style="margin-bottom:12px;">01 · CHOOSE HUDDASHI ARCHITECTURAL LAYOUT</div>
+    <?php foreach (['landscape' => '16:9 — wide wall displays & TVs', 'portrait' => '9:16 — vertically mounted displays (set the screen to portrait in the device or kiosk settings)'] as $orientKey => $orientHeading): ?>
+    <div class="layout-orient-head">
+      <span class="badge <?= $orientKey === 'portrait' ? 'badge-violet' : 'badge-cyan' ?>"><?= Helpers::e(LayoutRegistry::orientationLabel($orientKey)) ?></span>
+      <span><?= Helpers::e($orientHeading) ?></span>
+    </div>
     <div class="layout-picker-grid">
       <?php foreach ($allLayouts as $lid => $lay): ?>
+        <?php if (($lay['orientation'] ?? 'landscape') !== $orientKey) continue; ?>
         <div class="layout-pick-card <?= ($page['layout_id'] ?? '') === $lid ? 'active' : '' ?>" data-pick-layout="<?= Helpers::e($lid) ?>">
           <div class="mini-wireframe wf-<?= Helpers::e($lid) ?>" aria-hidden="true">
             <?php if ($lid === 'fusion_briefing'): ?>
@@ -107,6 +121,20 @@ $builderJson = Helpers::jsonForHtml([
             <?php elseif ($lid === 'tri_column'): ?>
               <div class="wf-d"></div>
               <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;"><div class="wf-s"></div><div class="wf-s"></div><div class="wf-p"></div></div>
+            <?php elseif ($lid === 'portrait_briefing'): ?>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;"><div class="wf-s"></div><div class="wf-d"></div></div>
+              <div class="wf-s"></div>
+              <div class="wf-p"></div>
+              <div class="wf-f"></div>
+            <?php elseif ($lid === 'portrait_split'): ?>
+              <div class="wf-d"></div>
+              <div class="wf-s"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;"><div class="wf-p"></div><div class="wf-d"></div></div>
+              <div class="wf-f"></div>
+            <?php elseif ($lid === 'portrait_showcase'): ?>
+              <div class="wf-d"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;"><div class="wf-p"></div><div class="wf-s"></div></div>
+              <div class="wf-f"></div>
             <?php endif; ?>
           </div>
           <div>
@@ -115,6 +143,12 @@ $builderJson = Helpers::jsonForHtml([
           </div>
         </div>
       <?php endforeach; ?>
+    </div>
+    <?php endforeach; ?>
+
+    <div class="orientation-notice" id="page-orientation-notice" role="status" aria-live="polite"<?= $mixedRotations ? '' : ' hidden' ?>>
+      <span class="on-icon" aria-hidden="true">!</span>
+      <span><strong>Mixed screen orientations.</strong> This page is in <span data-notice-rotations><?= Helpers::e(implode(', ', $mixedRotations)) ?></span>, which also <span data-notice-verb><?= count($mixedRotations) > 1 ? 'have' : 'has' ?></span> pages in the other orientation. Pages that don't match the display's orientation may not render correctly. You can still save it as is.</span>
     </div>
 
     <div class="form-grid-3">

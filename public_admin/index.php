@@ -265,6 +265,7 @@ if (preg_match('#^/pages/(\d+)/edit$#', $uriPath, $m) && $method === 'GET') {
         'pageTitle' => 'Configure Page — ' . $page['title'],
         'isEdit' => true,
         'page' => $page,
+        'rotationContext' => RotationRepository::orientationContextForPage((int)$page['id']),
         'allWidgets' => WidgetRepository::all(),
         'globalAppearance' => AppearanceRegistry::get(),
         'presets' => AppearanceRegistry::presets(),

@@ -58,6 +58,7 @@ $displayBase = $settings['display_base_url'] ?? '';
         <div>
           <div class="page-badges">
             <span class="badge badge-cyan"><?= Helpers::e($lay['code'] . ' · ' . $lay['label']) ?></span>
+            <?php if (($lay['orientation'] ?? 'landscape') === 'portrait'): ?><span class="badge badge-violet">PORTRAIT 9:16</span><?php endif; ?>
             <span class="badge badge-muted"><?= Helpers::e(strtoupper((string)$p['theme'])) ?></span>
             <span class="badge badge-muted"><?= Helpers::e((string)$p['timezone']) ?></span>
             <?php

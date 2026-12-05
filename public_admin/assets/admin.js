@@ -131,16 +131,38 @@
     const widgets = meta.widgets || [];
     const widgetMeta = meta.widgetMeta || {};
     const existingSlots = meta.existingSlots || {};
+    const rotationContext = meta.rotationContext || [];
+    const pageOrientNotice = document.getElementById('page-orientation-notice');
 
-    const MIRROR_ALIASES = {
-      left_rail: 'right_rail',
-      right_rail: 'left_rail',
-      left_top: 'right_top',
-      right_top: 'left_top',
-      left_bottom: 'right_bottom',
-      right_bottom: 'left_bottom',
-      main_right: 'main_left',
-      main_left: 'main_right',
+    // Remind (never block) when the chosen layout's orientation differs from other pages
+    // in a playlist this page belongs to.
+    function refreshPageOrientationNotice(orient) {
+      if (!pageOrientNotice) return;
+      const names = rotationContext
+        .filter((rc) => (rc.others || []).some((o) => o !== orient))
+        .map((rc) => rc.name);
+      pageOrientNotice.hidden = names.length === 0;
+      const list = pageOrientNotice.querySelector('[data-notice-rotations]');
+      if (list) list.textContent = names.join(', ');
+      const verb = pageOrientNotice.querySelector('[data-notice-verb]');
+      if (verb) verb.textContent = names.length > 1 ? 'have' : 'has';
+    }
+
+    // When switching layouts, a slot with no assignment of its own inherits the widget from
+    // its counterpart (mirrored landscape variants, and landscape <-> portrait equivalents).
+    const SLOT_ALIASES = {
+      left_rail: ['right_rail', 'lower_rail'],
+      right_rail: ['left_rail', 'lower_rail'],
+      left_top: ['right_top', 'lower_left'],
+      right_top: ['left_top', 'lower_left'],
+      left_bottom: ['right_bottom', 'lower_right'],
+      right_bottom: ['left_bottom', 'lower_right'],
+      main_right: ['main_left', 'main_stage'],
+      main_left: ['main_right', 'main_stage'],
+      main_stage: ['main_left', 'main_right'],
+      lower_rail: ['right_rail', 'left_rail'],
+      lower_left: ['right_top', 'left_top'],
+      lower_right: ['right_bottom', 'left_bottom'],
     };
 
     function renderSlotBuilder(layoutId) {
@@ -148,10 +170,11 @@
       if (!lay) return;
       layoutInput.value = layoutId;
       layoutCards.forEach((c) => c.classList.toggle('active', c.getAttribute('data-pick-layout') === layoutId));
+      refreshPageOrientationNotice(lay.orientation === 'portrait' ? 'portrait' : 'landscape');
 
       const entries = Object.entries(lay.slots || {});
       slotGridEl.innerHTML = entries.map(([slotKey, spec]) => {
-        const aliasKey = MIRROR_ALIASES[slotKey];
+        const aliasKey = (SLOT_ALIASES[slotKey] || []).find((k) => Number(existingSlots[k]?.widget_id || 0) > 0);
         const current = existingSlots[slotKey] || (aliasKey ? existingSlots[aliasKey] : null) || {};
         const currentWid = Number(current.widget_id || 0);
         const currentMode = current.slot_config?.mode || 'auto';
@@ -170,14 +193,15 @@
         const modeMap = selectedWidget ? getModesForSlot(selectedWidget.type) : { auto: 'Auto-adapt' };
         const safeMode = Object.prototype.hasOwnProperty.call(modeMap, currentMode) ? currentMode : 'auto';
 
+        const isPortrait = lay.orientation === 'portrait';
         const sizeNote = {
           strip: 'Single-line footer bar (~32px tall)',
           wide: 'Compact header slot (left/right half)',
           banner: 'Full-width horizontal top banner',
-          panel: 'Half-height side panel',
-          tall: 'Full-height vertical column',
+          panel: isPortrait ? 'Side-by-side lower panel' : 'Half-height side panel',
+          tall: isPortrait ? 'Full-width lower editorial panel' : 'Full-height vertical column',
           hero: 'Primary main stage',
-          full_stage: 'Full-height dedicated showcase stage',
+          full_stage: isPortrait ? 'Tall upper showcase stage' : 'Full-height dedicated showcase stage',
         }[spec.size] || '';
 
         return `
@@ -242,6 +266,7 @@
   const addSlideBtn = document.getElementById('btn-add-slide');
   const slideRowsEl = document.getElementById('rotation-slide-rows');
   const slideTpl = document.getElementById('rotation-slide-template');
+  const orientNotice = document.getElementById('rotation-orientation-notice');
   if (addSlideBtn && slideRowsEl && slideTpl) {
     addSlideBtn.addEventListener('click', () => {
       const wrap = document.createElement('div');
@@ -250,13 +275,43 @@
       if (row) {
         slideRowsEl.appendChild(row);
         bindSlideRow(row);
+        refreshOrientation();
       }
     });
     slideRowsEl.querySelectorAll('.slide-edit-row').forEach(bindSlideRow);
+    refreshOrientation();
+    window.addEventListener('pageshow', refreshOrientation);
   }
 
   function bindSlideRow(row) {
     const del = row.querySelector('[data-remove-slide]');
-    if (del) del.addEventListener('click', () => row.remove());
+    if (del) del.addEventListener('click', () => { row.remove(); refreshOrientation(); });
+    const sel = row.querySelector('[data-slide-page]');
+    if (sel) sel.addEventListener('change', refreshOrientation);
+  }
+
+  // Keep each row's orientation chip in sync, and show the reminder while the playlist
+  // mixes landscape and portrait pages. Saving is never blocked.
+  function refreshOrientation() {
+    if (!slideRowsEl) return;
+    const seen = new Set();
+    slideRowsEl.querySelectorAll('.slide-edit-row').forEach((row) => {
+      const sel = row.querySelector('[data-slide-page]');
+      const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+      const chip = row.querySelector('[data-slide-orient]');
+      if (!opt) {
+        if (chip) chip.hidden = true;
+        return;
+      }
+      const orient = opt.getAttribute('data-orientation') === 'portrait' ? 'portrait' : 'landscape';
+      seen.add(orient);
+      if (chip) {
+        chip.hidden = false;
+        chip.textContent = orient === 'portrait' ? 'Portrait' : 'Landscape';
+        chip.classList.toggle('badge-violet', orient === 'portrait');
+        chip.classList.toggle('badge-cyan', orient !== 'portrait');
+      }
+    });
+    if (orientNotice) orientNotice.hidden = seen.size < 2;
   }
 })();

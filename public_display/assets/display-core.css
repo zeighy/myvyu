@@ -246,7 +246,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   gap: 16px;
   padding-top: 6px;
   border-top: 1px solid rgba(230, 250, 252, 0.12);
-  font-size: calc(clamp(8.5px, 0.68vw, 10px) * var(--mv-text-sm, 1));
+  font-size: calc(clamp(8.5px, 0.68vmax, 10px) * var(--mv-text-sm, 1));
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(206, 228, 240, 0.54);
@@ -256,7 +256,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
 
 .bleed-word {
   margin-left: 0;
-  font-size: calc(clamp(18px, 1.9vw, 32px) * var(--mv-text-md, 1));
+  font-size: calc(clamp(18px, 1.9vmax, 32px) * var(--mv-text-md, 1));
   font-weight: 200;
   letter-spacing: 0.05em;
   text-transform: none;
@@ -277,7 +277,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: calc(clamp(8.5px, 0.66vw, 10px) * var(--mv-text-sm, 1));
+  font-size: calc(clamp(8.5px, 0.66vmax, 10px) * var(--mv-text-sm, 1));
   font-weight: 600;
   letter-spacing: 0.08em;
   color: rgba(230, 245, 252, 0.86);
@@ -288,7 +288,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   color: #071922;
   font-weight: 800;
   padding: 1px 5px;
-  font-size: calc(clamp(8px, 0.6vw, 9px) * var(--mv-text-sm, 1));
+  font-size: calc(clamp(8px, 0.6vmax, 9px) * var(--mv-text-sm, 1));
   letter-spacing: 0.08em;
 }
 
@@ -324,7 +324,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
 }
 
 .week-title {
-  font-size: calc(clamp(12.5px, 1.12vw, 18px) * var(--mv-text-md, 1));
+  font-size: calc(clamp(12.5px, 1.12vmax, 18px) * var(--mv-text-md, 1));
   font-weight: 300;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -335,7 +335,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: calc(clamp(8.5px, 0.7vw, 10px) * var(--mv-text-sm, 1));
+  font-size: calc(clamp(8.5px, 0.7vmax, 10px) * var(--mv-text-sm, 1));
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -347,7 +347,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: clamp(8px, 0.95vw, 15px);
+  gap: clamp(8px, 0.95vmax, 15px);
 }
 
 .d-col {
@@ -388,14 +388,14 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
 }
 
 .d-dow {
-  font-size: calc(clamp(9.5px, 0.76vw, 12px) * var(--mv-text-sm, 1));
+  font-size: calc(clamp(9.5px, 0.76vmax, 12px) * var(--mv-text-sm, 1));
   font-weight: 300;
   letter-spacing: 0.08em;
   color: rgba(230, 244, 250, 0.72);
 }
 
 .d-num {
-  font-size: calc(clamp(16px, 1.5vw, 25px) * var(--mv-text-md, 1));
+  font-size: calc(clamp(16px, 1.5vmax, 25px) * var(--mv-text-md, 1));
   font-weight: 600;
   line-height: 1;
   color: #ffffff;
@@ -438,14 +438,14 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(4px, 0.55vh, 6px);
+  gap: clamp(4px, 0.55vmin, 6px);
   overflow: hidden;
 }
 
 .ev-item {
-  padding: clamp(3px, 0.42vh, 5px) 6px;
+  padding: clamp(3px, 0.42vmin, 5px) 6px;
   border-left: 2px solid rgba(181, 213, 237, 0.36);
-  font-size: calc(clamp(9px, 0.72vw, 11.5px) * var(--mv-text-sm, 1));
+  font-size: calc(clamp(9px, 0.72vmax, 11.5px) * var(--mv-text-sm, 1));
   font-weight: 600;
   line-height: 1.24;
   letter-spacing: 0.02em;
@@ -456,7 +456,7 @@ body:not([data-anim-weather="0"]) .wall-viewport[data-mood="storm"] .ambient-lig
 
 .ev-item small {
   display: block;
-  font-size: calc(clamp(7.5px, 0.58vw, 9px) * var(--mv-text-sm, 1));
+  font-size: calc(clamp(7.5px, 0.58vmax, 9px) * var(--mv-text-sm, 1));
   font-weight: 500;
   letter-spacing: 0.06em;
   opacity: 0.70;
@@ -578,9 +578,13 @@ body[data-theme="daylight-glass"] .d-open { color: rgba(75, 61, 55, 0.40); }
 body[data-theme="daylight-glass"] .wall-bleed-foot {
   background: var(--hd-glass-console);
   color: rgba(230, 250, 252, 0.78);
-  margin: 0 calc(-1 * clamp(24px, 2.4vw, 42px)) calc(-1 * clamp(14px, 1.8vh, 24px));
-  padding: 6px clamp(24px, 2.4vw, 42px);
+  margin: 0 calc(-1 * clamp(24px, 2.4vmax, 42px)) calc(-1 * clamp(14px, 1.8vmin, 24px));
+  padding: 6px clamp(24px, 2.4vmax, 42px);
   border-top: 2px solid var(--hd-glass-lime);
+}
+body[data-theme="daylight-glass"] .hd-slot .wall-bleed-foot {
+  margin: 0;
+  padding: 6px 14px;
 }
 body[data-theme="daylight-glass"] .bleed-word { color: rgba(230, 250, 252, 0.32); }
 
@@ -596,6 +600,7 @@ body[data-rot-stage="pre-exit"] .hd-slot,
 body[data-rot-stage="pre-exit"] .bleed-word,
 body[data-rot-stage="pre-enter"] .zone-right,
 body[data-rot-stage="pre-enter"] .zone-side-left,
+body[data-rot-stage="pre-enter"] .zone-portrait-lower,
 body[data-rot-stage="pre-enter"] .zone-header-pair,
 body[data-rot-stage="pre-enter"] .zone-banner,
 body[data-rot-stage="pre-enter"] .slot-footer-wrap,
@@ -632,17 +637,21 @@ body[data-rot-stage="exiting"] .bleed-word {
 
 /* Smoothly fade structural chrome (borders, panel shadows, footer bar) alongside widgets */
 body[data-rot-stage="entering"] .zone-right,
-body[data-rot-stage="entering"] .zone-side-left {
+body[data-rot-stage="entering"] .zone-side-left,
+body[data-rot-stage="entering"] .zone-portrait-lower {
   transition: box-shadow 520ms var(--hd-ease-out) 160ms;
 }
 body[data-rot-stage="exiting"] .zone-right,
-body[data-rot-stage="exiting"] .zone-side-left {
+body[data-rot-stage="exiting"] .zone-side-left,
+body[data-rot-stage="exiting"] .zone-portrait-lower {
   transition: box-shadow 340ms var(--hd-ease-out);
 }
 body[data-rot-stage="pre-enter"] .zone-right,
 body[data-rot-stage="pre-enter"] .zone-side-left,
+body[data-rot-stage="pre-enter"] .zone-portrait-lower,
 body[data-rot-stage="exiting"] .zone-right,
-body[data-rot-stage="exiting"] .zone-side-left {
+body[data-rot-stage="exiting"] .zone-side-left,
+body[data-rot-stage="exiting"] .zone-portrait-lower {
   box-shadow: none !important;
 }
 
