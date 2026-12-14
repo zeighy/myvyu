@@ -178,7 +178,8 @@
 
     renderSlot(el, slotObj, theme) {
       const type = slotObj.widget.type;
-      const size = slotObj.size;
+      // A full page slot renders as a full stage
+      const size = slotObj.size === 'full_page' ? 'full_stage' : slotObj.size;
       const surface = slotObj.surface;
       const mode = slotObj.mode || 'auto';
       const data = slotObj.data || {};
@@ -546,7 +547,7 @@
         const wMin = wx.week_min_f ?? 30;
         const wMax = Math.max(wMin + 8, wx.week_max_f ?? 80);
         const activeDay = this.cycleTickIdx % Math.max(1, Math.min(7, daily.length));
-        const showTallHero = size === 'tall' || size === 'hero';
+        const showTallHero = size === 'tall' || size === 'hero' || slotObj.size === 'full_page';
         const activeMood = daily[activeDay]?.mood || cur.mood || 'clear';
 
         el.innerHTML = `

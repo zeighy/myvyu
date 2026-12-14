@@ -15,7 +15,7 @@ final class WidgetRegistry
     {
         $allSizes = ['full_stage', 'hero', 'tall', 'panel', 'wide', 'banner', 'strip'];
 
-        return [
+        $widgets = [
             'clock_horizon' => [
                 'type' => 'clock_horizon',
                 'badge' => 'CLK',
@@ -306,6 +306,17 @@ final class WidgetRegistry
                 ],
             ],
         ];
+
+        // The full page slot takes every widget and offers all of its large variations.
+        // Full-stage entries come first, so its 'auto' is the default.
+        foreach ($widgets as &$widget) {
+            $bySize = $widget['slot_modes_by_size'];
+            $widget['compatible_sizes'][] = 'full_page';
+            $widget['slot_modes_by_size']['full_page'] = ($bySize['full_stage'] ?? []) + ($bySize['hero'] ?? []);
+        }
+        unset($widget);
+
+        return $widgets;
     }
 
     public static function get(string $type): array

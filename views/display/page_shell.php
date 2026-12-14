@@ -51,6 +51,17 @@ $bodyMotionAttrs = sprintf(
   <style id="myvyu-appearance-vars"><?= AppearanceRegistry::cssVariablesBlock($appearance) ?></style>
 </head>
 <body data-layout="<?= Helpers::e($layoutId) ?>" data-orientation="<?= Helpers::e($orientation) ?>" data-content-scale="<?= (int)$contentScale ?>" data-text-scale="<?= (int)$textScale ?>" data-theme="<?= Helpers::e($theme) ?>" data-texture="<?= Helpers::e($texture) ?>"<?= $bodyMotionAttrs ?><?= $preEnter ? ' data-rot-stage="pre-enter" data-rot-anim="' . Helpers::e($rotAnim) . '" data-rot-dir="' . Helpers::e($rotDir) . '"' : '' ?>>
+<?php if ($orientation === 'any'): ?>
+  <script>
+    // This layout fits both orientations, so styling follows the actual screen
+    (function () {
+      const screenIsPortrait = window.matchMedia('(orientation: portrait)');
+      const apply = () => { document.body.dataset.orientation = screenIsPortrait.matches ? 'portrait' : 'landscape'; };
+      screenIsPortrait.addEventListener('change', apply);
+      apply();
+    })();
+  </script>
+<?php endif; ?>
 <?php
   $effMood = (!empty($motion['weather_override']) && $motion['weather_override'] !== 'auto') ? (string)$motion['weather_override'] : (string)$p['mood'];
   $customBgActive = (($motion['bg_effect'] ?? '') === 'custom_url') && !empty($motion['custom_bg_url']);
@@ -65,7 +76,12 @@ $bodyMotionAttrs = sprintf(
     <canvas id="ambient-weather-canvas" aria-hidden="true"></canvas>
     <div class="second-hairline" id="second-hairline" aria-hidden="true"></div>
 
-    <?php if ($layoutId === 'fusion_briefing'): ?>
+    <?php if ($layoutId === 'full_page'): ?>
+      <main class="layout-zone zone-full">
+        <div class="hd-slot" data-slot="full" data-surface="slate"></div>
+      </main>
+
+    <?php elseif ($layoutId === 'fusion_briefing'): ?>
       <section class="layout-zone zone-left">
         <div class="zone-header-pair">
           <div class="hd-slot" data-slot="header_left" data-surface="slate"></div>

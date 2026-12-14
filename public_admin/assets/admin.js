@@ -139,7 +139,7 @@
     function refreshPageOrientationNotice(orient) {
       if (!pageOrientNotice) return;
       const names = rotationContext
-        .filter((rc) => (rc.others || []).some((o) => o !== orient))
+        .filter((rc) => orient !== 'any' && (rc.others || []).some((o) => o !== orient))
         .map((rc) => rc.name);
       pageOrientNotice.hidden = names.length === 0;
       const list = pageOrientNotice.querySelector('[data-notice-rotations]');
@@ -157,9 +157,11 @@
       right_top: ['left_top', 'lower_left'],
       left_bottom: ['right_bottom', 'lower_right'],
       right_bottom: ['left_bottom', 'lower_right'],
-      main_right: ['main_left', 'main_stage'],
-      main_left: ['main_right', 'main_stage'],
-      main_stage: ['main_left', 'main_right'],
+      main_right: ['main_left', 'main_stage', 'full'],
+      main_left: ['main_right', 'main_stage', 'full'],
+      main_stage: ['main_left', 'main_right', 'full'],
+      stage_main: ['full'],
+      full: ['main_left', 'main_right', 'main_stage', 'stage_main'],
       lower_rail: ['right_rail', 'left_rail'],
       lower_left: ['right_top', 'left_top'],
       lower_right: ['right_bottom', 'left_bottom'],
@@ -170,7 +172,7 @@
       if (!lay) return;
       layoutInput.value = layoutId;
       layoutCards.forEach((c) => c.classList.toggle('active', c.getAttribute('data-pick-layout') === layoutId));
-      refreshPageOrientationNotice(lay.orientation === 'portrait' ? 'portrait' : 'landscape');
+      refreshPageOrientationNotice(lay.orientation || 'landscape');
 
       const entries = Object.entries(lay.slots || {});
       slotGridEl.innerHTML = entries.map(([slotKey, spec]) => {
@@ -202,6 +204,7 @@
           tall: isPortrait ? 'Full-width lower editorial panel' : 'Full-height vertical column',
           hero: 'Primary main stage',
           full_stage: isPortrait ? 'Tall upper showcase stage' : 'Full-height dedicated showcase stage',
+          full_page: 'The entire screen',
         }[spec.size] || '';
 
         return `
@@ -303,13 +306,15 @@
         if (chip) chip.hidden = true;
         return;
       }
-      const orient = opt.getAttribute('data-orientation') === 'portrait' ? 'portrait' : 'landscape';
-      seen.add(orient);
+      const attr = opt.getAttribute('data-orientation');
+      const orient = attr === 'portrait' || attr === 'any' ? attr : 'landscape';
+      if (orient !== 'any') seen.add(orient);
       if (chip) {
         chip.hidden = false;
-        chip.textContent = orient === 'portrait' ? 'Portrait' : 'Landscape';
+        chip.textContent = { portrait: 'Portrait', any: 'Either' }[orient] || 'Landscape';
         chip.classList.toggle('badge-violet', orient === 'portrait');
-        chip.classList.toggle('badge-cyan', orient !== 'portrait');
+        chip.classList.toggle('badge-muted', orient === 'any');
+        chip.classList.toggle('badge-cyan', orient === 'landscape');
       }
     });
     if (orientNotice) orientNotice.hidden = seen.size < 2;

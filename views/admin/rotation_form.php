@@ -20,7 +20,7 @@ $slideOrientations = [];
 foreach ($slides as $sl) {
     $slideOrientations[] = $pageOrientation[(int)$sl['page_id']] ?? 'landscape';
 }
-$isMixedOrientation = count(array_unique($slideOrientations)) > 1;
+$isMixedOrientation = count(array_unique(array_diff($slideOrientations, ['any']))) > 1;
 
 $pageOptions = static function (int $selectedId) use ($allPages, $pageOrientation): string {
     $html = '';
@@ -40,7 +40,7 @@ $pageOptions = static function (int $selectedId) use ($allPages, $pageOrientatio
 $orientChip = static function (string $orient): string {
     return sprintf(
         '<span class="badge %s slide-orient" data-slide-orient>%s</span>',
-        $orient === 'portrait' ? 'badge-violet' : 'badge-cyan',
+        ['portrait' => 'badge-violet', 'any' => 'badge-muted'][$orient] ?? 'badge-cyan',
         Helpers::e(LayoutRegistry::orientationLabel($orient))
     );
 };
