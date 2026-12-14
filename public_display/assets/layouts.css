@@ -112,8 +112,8 @@ body[data-theme="daylight-glass"] .hd-slot[data-surface="paper"] {
   padding: clamp(16px, 2.1vmin, 28px) clamp(22px, 2.4vmax, 42px) clamp(12px, 1.6vmin, 22px);
 }
 
-/* Photos run edge to edge */
-.layout-full_page .zone-full:has(.w-photo-stage) {
+/* Photos and custom HTML (menu boards, signage) run edge to edge */
+.layout-full_page .zone-full:has(.w-photo-stage, .w-custom-frame, .w-custom-inline) {
   padding: 0;
 }
 

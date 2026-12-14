@@ -11,7 +11,8 @@ variation selectable, defaulting to the large hero version.
 - Accepts every widget type, including Weather HUD.
 - Variation dropdown offers all the large variations. Weather: Full HUD
   (default), 7-Day Spread, Editorial Brief.
-- Photo frame is edge to edge; other widgets keep a small margin.
+- Photo frame and custom HTML are edge to edge (main uses: photo frame, menu
+  board, ad display); other widgets keep a small margin.
 - Switching an existing page to Full Page carries over its main stage widget.
 
 **Approaches:**
