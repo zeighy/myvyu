@@ -32,6 +32,7 @@ Customize key theme colors via 8 curated presets or individual hex pickers, choo
 - **Dual-Port Isolation**: Strict Nginx separation between the public/kiosk **Display Port (`:8080`)** and the internal **Admin Console (`:8081`)**. Visiting `/` on `:8080` shows a neutral standby screen with zero links to Admin.
 - **8 Architectural 16:9 Layouts**: Asymmetric Night Slate + Matte Paper splits (`L01`–`L03` plus mirrored left-rail variants `L01L`–`L03L`), 50/50 Dual Horizon (`L04`), and Tri-Column Wall (`L05`) — with automatic slot adaptation and dark/light substrate contrast.
 - **3 Portrait 9:16 Layouts** for vertically mounted screens: Stacked Briefing (`P01`), Twin Panel Split (`P02`), and Tall HUD Showcase (`P03`). Rotation playlists show a reminder (without blocking the save) when they mix landscape and portrait pages.
+- **Full Page Layout** (`F01`): one widget across the whole screen, landscape or portrait, with a choice of its large display variations. It never triggers the mixed-orientation reminder.
 - **13 Reusable, Self-Contained Widgets**: Configure a widget once, clone it for different feeds/locations, and slot it onto any number of pages. External feeds are cached per widget in SQLite (`widget_cache`) with stale-while-error fallback.
 - **Zero-OAuth Live Integrations**: Pull live data without complex OAuth apps — Open-Meteo weather, `.ics`/`webcal://` & Basic-Auth CalDAV calendars, RSS/Atom news with high-res photography, multi-agency transit feeds, Yahoo Finance & CoinGecko quotes, Wikimedia POTD, and external task providers (Todoist, Home Assistant, Vikunja, CalDAV VTODO) plus mobile-friendly shareable CRUD task lists (`/list/<token>`).
 - **Screen Rotation Playlists (`/r/<token>`)**: Cycle through ordered display pages with per-slide dwell times, 6 zero-overshoot transitions (`crossfade`, `slide`, `rise`, `wipe`, `zoom`, `cut`), **Whole Page** or **Individual Widgets (Staggered)** transition scopes, and per-rotation **Content Scale** and **Text Size** settings that enlarge layouts and typography for small high-resolution wall panels.
@@ -92,10 +93,11 @@ Set these in `.env` or directly in `docker-compose.yml`:
 
 ## Layouts & Widgets Reference
 
-### Architectural Layouts (`L01`–`L05`, `P01`–`P03`)
+### Architectural Layouts (`F01`, `L01`–`L05`, `P01`–`P03`)
 
 | Code | Layout ID | Composition |
 | --- | --- | --- |
+| `F01` | `full_page` | One widget across the whole screen, either orientation |
 | `L01` / `L01L` | `fusion_briefing` / `_left` | 64/36 asymmetric Night Slate stage + full-height Matte Paper editorial rail (right or left) |
 | `L02` / `L02L` | `fusion_split` / `_left` | 62/38 asymmetric stage + stacked Matte Paper upper panel & dark slate lower panel |
 | `L03` / `L03L` | `hud_showcase` / `_left` | 65/35 full-height hero stage (supports Full Atmospheric Weather HUD) + stacked side panels |

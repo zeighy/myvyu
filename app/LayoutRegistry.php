@@ -7,13 +7,24 @@ namespace MyVyu;
  * Defines all preconfigured Huddashi Architectural Layouts and their typed slots.
  * Includes mirrored Left variants for L01–L03 (L01L, L02L, L03L) for rotation variety,
  * plus portrait (9:16) layouts P01–P03 for vertically mounted displays.
- * Each layout declares its intended screen orientation.
+ * Each layout declares its intended screen orientation ('any' fits both).
  */
 final class LayoutRegistry
 {
     public static function all(): array
     {
         return [
+            // ---- Single widget, either orientation ----
+            'full_page' => [
+                'id' => 'full_page',
+                'code' => 'F01',
+                'orientation' => 'any',
+                'label' => 'Full Page',
+                'description' => 'One widget fills the whole screen, landscape or portrait.',
+                'slots' => [
+                    'full' => ['label' => 'Full Page', 'size' => 'full_page', 'surface' => 'slate', 'required' => true],
+                ],
+            ],
             'fusion_briefing' => [
                 'id' => 'fusion_briefing',
                 'code' => 'L01',
@@ -175,26 +186,31 @@ final class LayoutRegistry
         return $all[$layoutId] ?? $all['fusion_briefing'];
     }
 
-    /** Intended screen orientation of a layout: 'landscape' (16:9) or 'portrait' (9:16). */
+    /** Intended screen orientation of a layout: 'landscape' (16:9), 'portrait' (9:16) or 'any'. */
     public static function orientation(string $layoutId): string
     {
-        return (self::get($layoutId)['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : 'landscape';
+        $orientation = self::get($layoutId)['orientation'] ?? 'landscape';
+        return in_array($orientation, ['portrait', 'any'], true) ? $orientation : 'landscape';
     }
 
     public static function orientationLabel(string $orientation): string
     {
-        return $orientation === 'portrait' ? 'Portrait' : 'Landscape';
+        return ['portrait' => 'Portrait', 'any' => 'Either'][$orientation] ?? 'Landscape';
     }
 
     /**
      * Distinct orientations used by a set of layout ids, in first-seen order.
      * More than one entry means the set mixes landscape and portrait layouts.
+     * Layouts that fit either orientation are left out.
      */
     public static function orientationsOf(array $layoutIds): array
     {
         $seen = [];
         foreach ($layoutIds as $lid) {
-            $seen[self::orientation((string)$lid)] = true;
+            $orientation = self::orientation((string)$lid);
+            if ($orientation !== 'any') {
+                $seen[$orientation] = true;
+            }
         }
         return array_keys($seen);
     }

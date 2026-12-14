@@ -40,7 +40,7 @@ foreach (($page['slots'] ?? []) as $slotKey => $slotVal) {
 }
 // Playlists this page belongs to whose other pages use a different orientation
 $curOrient = LayoutRegistry::orientation((string)($page['layout_id'] ?? 'fusion_briefing'));
-$mixedRotations = array_values(array_map(
+$mixedRotations = $curOrient === 'any' ? [] : array_values(array_map(
     static fn(array $rc): string => $rc['name'],
     array_filter($rotationContext ?? [], static fn(array $rc): bool => (bool)array_diff($rc['others'], [$curOrient]))
 ));
@@ -75,9 +75,9 @@ $builderJson = Helpers::jsonForHtml([
   <!-- STEP 1: VISUAL LAYOUT PICKER -->
   <div class="form-card">
     <div class="sec-kicker" style="margin-bottom:12px;">01 · CHOOSE HUDDASHI ARCHITECTURAL LAYOUT</div>
-    <?php foreach (['landscape' => '16:9 — wide wall displays & TVs', 'portrait' => '9:16 — vertically mounted displays (set the screen to portrait in the device or kiosk settings)'] as $orientKey => $orientHeading): ?>
+    <?php foreach (['any' => 'One widget across the whole screen', 'landscape' => '16:9 — wide wall displays & TVs', 'portrait' => '9:16 — vertically mounted displays (set the screen to portrait in the device or kiosk settings)'] as $orientKey => $orientHeading): ?>
     <div class="layout-orient-head">
-      <span class="badge <?= $orientKey === 'portrait' ? 'badge-violet' : 'badge-cyan' ?>"><?= Helpers::e(LayoutRegistry::orientationLabel($orientKey)) ?></span>
+      <span class="badge <?= ['portrait' => 'badge-violet', 'any' => 'badge-muted'][$orientKey] ?? 'badge-cyan' ?>"><?= Helpers::e(LayoutRegistry::orientationLabel($orientKey)) ?></span>
       <span><?= Helpers::e($orientHeading) ?></span>
     </div>
     <div class="layout-picker-grid">
@@ -85,7 +85,9 @@ $builderJson = Helpers::jsonForHtml([
         <?php if (($lay['orientation'] ?? 'landscape') !== $orientKey) continue; ?>
         <div class="layout-pick-card <?= ($page['layout_id'] ?? '') === $lid ? 'active' : '' ?>" data-pick-layout="<?= Helpers::e($lid) ?>">
           <div class="mini-wireframe wf-<?= Helpers::e($lid) ?>" aria-hidden="true">
-            <?php if ($lid === 'fusion_briefing'): ?>
+            <?php if ($lid === 'full_page'): ?>
+              <div class="wf-s"></div>
+            <?php elseif ($lid === 'fusion_briefing'): ?>
               <div style="display:grid;grid-template-rows:14px 1fr;gap:3px;">
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;"><div class="wf-s"></div><div class="wf-d"></div></div>
                 <div class="wf-s"></div>
@@ -138,7 +140,7 @@ $builderJson = Helpers::jsonForHtml([
             <?php endif; ?>
           </div>
           <div>
-            <div style="font-size:9px;font-weight:700;letter-spacing:0.12em;color:#2098B7;"><?= Helpers::e($lay['code']) ?> · <?= count($lay['slots']) ?> SLOTS</div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:0.12em;color:#2098B7;"><?= Helpers::e($lay['code']) ?> · <?= count($lay['slots']) ?> <?= count($lay['slots']) === 1 ? 'SLOT' : 'SLOTS' ?></div>
             <div style="font-size:12px;font-weight:700;margin-top:2px;"><?= Helpers::e($lay['label']) ?></div>
           </div>
         </div>

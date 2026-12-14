@@ -2086,3 +2086,9 @@ body[data-orientation="portrait"] .w-hud-inst {
 .w-ed-line {
   flex-shrink: 0;
 }
+
+/* Full Page on a portrait screen: headline photo above the story, not beside it */
+body[data-orientation="portrait"] .layout-full_page .w-news-slide:not(.no-img) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr);
+}
